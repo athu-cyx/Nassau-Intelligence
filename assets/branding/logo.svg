@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 64 64"
+     role="img"
+     aria-label="Nassau Intelligence">
+  <rect width="64" height="64" rx="15" fill="#F4F4F5"/>
+  <path d="M15 45V19H22L39 38V19H46V45H39L22 26V45Z"
+        fill="#09090B"/>
+  <path d="M49 12H53V16H49Z" fill="#16A34A"/>
+</svg>

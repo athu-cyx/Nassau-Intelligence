@@ -1,0 +1,14 @@
+[theme]
+base = "dark"
+primaryColor = "#E5E7EB"
+backgroundColor = "#09090B"
+secondaryBackgroundColor = "#141416"
+textColor = "#F4F4F5"
+font = "sans serif"
+
+[server]
+headless = true
+fileWatcherType = "poll"
+
+[browser]
+gatherUsageStats = false

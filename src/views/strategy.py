@@ -1,0 +1,132 @@
+from html import escape
+
+import streamlit as st
+
+from src.analytics.recommendations import (
+    build_recommendations,
+)
+
+from src.ui.analytics_panels import (
+    metric_grid,
+    export_table,
+)
+
+
+COLORS = {
+    "Critical": "#F87171",
+    "High": "#F87171",
+    "Medium": "#FBBF24",
+    "Monitor": "#8CAEFF",
+}
+
+
+def render_strategy(df, filters):
+
+    recommendations = build_recommendations(
+        df,
+        margin_threshold=filters.margin_threshold,
+    )
+
+    st.caption(
+        "Evidence-based financial review priorities "
+        "derived from the selected portfolio."
+    )
+
+    metric_grid(
+        [
+            (
+                "Review Actions",
+                len(recommendations),
+                0, "",
+            ),
+            (
+                "Critical / High",
+                recommendations["Priority"]
+                .isin(["Critical", "High"]).sum(),
+                0, "",
+            ),
+            (
+                "Medium Priority",
+                recommendations["Priority"]
+                .eq("Medium").sum(),
+                0, "",
+            ),
+            (
+                "Monitoring Actions",
+                recommendations["Priority"]
+                .eq("Monitor").sum(),
+                0, "",
+            ),
+        ],
+        "ni_primary",
+    )
+
+    priority = st.selectbox(
+        "Review priority",
+        [
+            "All priorities",
+            "Critical",
+            "High",
+            "Medium",
+            "Monitor",
+        ],
+        key="strategy_priority",
+    )
+
+    visible = (
+        recommendations
+        if priority == "All priorities"
+        else recommendations.loc[
+            recommendations["Priority"].eq(priority)
+        ]
+    )
+
+    st.subheader("Strategic action plan")
+
+    if visible.empty:
+
+        st.info(
+            "No recommendations match the selected priority."
+        )
+
+    for _, row in visible.iterrows():
+
+        with st.container(border=True):
+
+            color = COLORS.get(
+                row["Priority"],
+                "#A1A1AA",
+            )
+
+            label = escape(
+                str(row["Priority"])
+            )
+
+            st.markdown(
+                f'<span style="color:{color};'
+                f'font-size:11px;font-weight:700;'
+                f'letter-spacing:1px;">'
+                f'{label.upper()} PRIORITY</span>',
+                unsafe_allow_html=True,
+            )
+
+            st.markdown(
+                f"**{row['Area']} | {row['Entity']}**"
+            )
+
+            st.caption(row["Evidence"])
+
+            st.write(row["Recommended Action"])
+
+    export_table(
+        visible,
+        "Strategic recommendations register",
+        "strategic_recommendations",
+    )
+
+    st.warning(
+        "These are analytical review suggestions, "
+        "not automatic business decisions. "
+        "Pricing changes and discontinuation require "
+        "additional demand, operating cost and customer evidence."
+    )
