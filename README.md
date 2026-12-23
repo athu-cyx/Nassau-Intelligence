@@ -55,7 +55,7 @@ Source currency is unspecified.
 Authorized users must obtain the original dataset and place it at
 data/raw/Nassau Candy Distributor.csv.
 
-Prepare the data:
+Prepare the data with the following command.
 
     python -m scripts.prepare_data
 
@@ -73,6 +73,8 @@ Keep raw transactions, processed data and personal details private.
 Review tracked files and data permissions before sharing a repository.
 
 ## Deployment
+
+[Open the Streamlit dashboard](https://candy-financial-analytics.streamlit.app/)
 
 Streamlit Community Cloud. Check the deployed revision after each release.
 
@@ -112,6 +114,13 @@ lists Other. The source division is retained pending clarification.
 
 ## Verification
 
+On 23 December 2026, the initial suite passed 351 tests. After adding
+25 financial regression cases, the full local suite passed 376 tests
+in 79.60 seconds. A separate Streamlit 1.67.0 AppTest run confirmed
+the selected page and header on all eight pages without runtime errors.
+Visual layout and live deployment require separate browser checks.
+
+
 Run from the repository root in the active environment with authorized data.
 
     python -m pytest tests -q
@@ -120,3 +129,170 @@ Run from the repository root in the active environment with authorized data.
 Read reports/testing/final_audit.json for the run timestamp, source hashes,
 check results and regression count. Confirm the run completed for the current
 revision. Inspect the eight pages in a browser separately.
+
+<!-- NASSAU-FINAL-METHODS -->
+---
+
+## Financial Analytics Methodology
+
+### Financial KPI Calculations
+
+| KPI | Calculation |
+|---|---|
+| Gross Profit | Sales - Manufacturing Cost |
+| Gross Margin | 100 x Gross Profit / Sales |
+| Profit per unit | Total Gross Profit / Total Units |
+| Revenue Contribution | 100 x Product Revenue / Total Revenue |
+| Profit Contribution | 100 x Product Profit / Total Profit |
+| Cost Ratio | 100 x Manufacturing Cost / Sales |
+| Margin Volatility | Population standard deviation of monthly margins |
+
+Aggregate margins use total profit divided by total revenue.
+
+### Profit per unit
+
+Profit per unit measures gross profit generated per unit sold.
+
+- Total gross profit = 93,442.80
+- Total units sold = 38,654
+- Profit per unit = 93,442.80 / 38,654
+- Calculated result = 2.417416 approximately
+
+The metric supports product comparisons across different
+sales volumes. Zero denominators require explicit handling.
+
+### Data Cleaning and Validation
+
+The independent financial audit evaluates the following controls.
+
+| Validation control | Purpose |
+|---|---|
+| Required columns | Detect schema changes |
+| Unique row identifiers | Identify duplicate identifiers |
+| Missing financial values | Protect calculation integrity |
+| Numeric validation | Detect invalid and infinite values |
+| Positive sales | Protect revenue-based ratios |
+| Positive units | Protect unit profitability |
+| Non-negative costs | Identify manufacturing cost anomalies |
+| Profit reconciliation | Verify sales minus cost equals profit |
+| Date validation | Support monthly aggregation |
+| Product reconciliation | Match portfolio totals |
+| Division reconciliation | Verify aggregate accuracy |
+
+The reference processed dataset contains 10,194 order lines,
+15 products, three divisions and 24 observed months.
+
+Negative profit can represent a genuine financial loss and
+requires investigation before exclusion.
+
+### Verified Financial Results
+
+| Metric | Value |
+|---|---:|
+| Revenue | 141,783.63 |
+| Manufacturing cost | 48,340.83 |
+| Gross profit | 93,442.80 |
+| Gross margin | 65.9052% |
+| Units sold | 38,654 |
+| Monthly margin volatility | 0.514416 pp |
+
+### Division Performance
+
+| Division | Revenue | Profit | Margin |
+|---|---:|---:|---:|
+| Chocolate | 131,692.90 | 88,824.62 | 67.4483% |
+| Other | 9,663.25 | 4,333.45 | 44.8446% |
+| Sugar | 427.48 | 284.73 | 66.6066% |
+
+### Pareto Concentration Analysis
+
+Products are independently ranked by revenue and gross profit.
+Cumulative contribution identifies the minimum number of
+products required to reach 80% of each financial measure.
+
+- Five products contribute 92.88% of revenue.
+- Five products contribute 95.06% of gross profit.
+- These products represent 33.33% of the portfolio.
+
+This concentration creates exposure to product availability,
+supplier disruption and demand fluctuations.
+
+### Margin Volatility
+
+Monthly gross margin is calculated using monthly aggregate
+profit divided by monthly aggregate revenue.
+
+The population standard deviation across 24 observed months
+is approximately 0.514416 percentage points.
+
+The population definition describes the complete observed period.
+
+### Margin Risk and Sensitivity Analysis
+
+The default 65% margin target is an illustrative management
+assumption that can be adjusted through dashboard controls.
+
+A product is flagged when its margin falls below the target.
+
+Target profit = Revenue x Target margin / 100
+
+Product gap = max(0, Target profit - Actual profit)
+
+Portfolio gap = Sum of individual product gaps.
+
+| Target | Products under review | Gap |
+|---:|---:|---:|
+| 0% | 0 | 0.00 |
+| 40% | 1 | 389.55 |
+| 50% | 4 | 513.88 |
+| 60% | 6 | 1,477.10 |
+| 65% | 9 | 1,990.74 |
+| 70% | 12 | 6,142.18 |
+| 80% | 14 | 19,984.10 |
+| 90% | 15 | 34,162.47 |
+| 100% | 15 | 48,340.83 |
+
+The financial audit independently verified all nine thresholds.
+
+These gaps assume unchanged revenue and represent hypothetical
+improvement requirements. Realised gains depend on commercial
+feasibility.
+
+### Recommendation Methodology
+
+| Financial observation | Suggested investigation |
+|---|---|
+| High revenue and weak margin | Pricing and discount review |
+| High cost ratio | Supplier renegotiation |
+| Low sales and low profit | Product assortment review |
+| High profit concentration | Supply continuity planning |
+| Unstable margins | Cost and demand investigation |
+
+### Recommendation Evaluation Framework
+
+Computational evaluation includes independent margin gap
+calculations, threshold sensitivity, financial reconciliation
+and boundary-condition testing.
+
+Commercial effectiveness should be evaluated through controlled
+pilots and comparable untreated groups where practical.
+
+| Intervention | Success metric | Safeguard |
+|---|---|---|
+| Repricing | Incremental gross profit | Sales volume |
+| Supplier negotiation | Realised cost savings | Quality |
+| Promotion adjustment | Incremental contribution | Retention |
+| Product review | Portfolio profit improvement | Replacement sales |
+
+Historical transactions support financial diagnosis.
+Actual intervention outcomes require additional observations.
+
+### Research Limitations
+
+- Findings represent a single distributor.
+- The source currency is unspecified.
+- Gross profit excludes unavailable operating expenses.
+- Historical associations do not establish causality.
+- Shipping-date anomalies limit logistics conclusions.
+- Margin thresholds are adjustable management assumptions.
+- Future profitability remains uncertain.
