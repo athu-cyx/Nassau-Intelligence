@@ -78,6 +78,9 @@ def render_trends(df, filters):
         height=450,
     )
 
+    from src.ui.scenario_panels import growth_panel
+    growth_panel(monthly)
+
     render_chart(
         grouped_margin_trend(
             tables["division_monthly_performance"],

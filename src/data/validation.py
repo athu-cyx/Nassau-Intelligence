@@ -1,4 +1,4 @@
-﻿import numpy as np
+import numpy as np
 import pandas as pd
 
 from src.data.loader import REQUIRED_COLUMNS
@@ -9,6 +9,8 @@ FINANCIAL_TOLERANCE = 0.005
 
 def validate_schema(df: pd.DataFrame) -> None:
 
+    if not df.columns.is_unique:
+        raise ValueError("Duplicate column names.")
     missing = set(REQUIRED_COLUMNS) - set(df.columns)
 
     if missing:
@@ -64,10 +66,16 @@ def validate_cleaned_data(df: pd.DataFrame) -> None:
     if df["Row ID"].isna().any():
         raise ValueError("Missing Row IDs remain.")
 
-    if df["Row ID"].duplicated().any():
+    row_ids = df["Row ID"].astype("string").str.strip()
+    if row_ids.eq("").any():
+        raise ValueError("Blank Row ID.")
+    if row_ids.duplicated().any():
         raise ValueError("Duplicate Row IDs remain.")
 
-    if df["Order Date"].isna().any():
+    dates = df["Order Date"]
+    if not pd.api.types.is_datetime64_any_dtype(dates):
+        raise ValueError("Processed Order Date must be a datetime column.")
+    if dates.isna().any():
         raise ValueError("Invalid order dates remain.")
 
     if not financial_validity(df).all():
@@ -84,7 +92,7 @@ def validate_cleaned_data(df: pd.DataFrame) -> None:
         "Product Name",
         "Division",
     ]:
-        if df[column].isna().any():
+        if df[column].astype("string").str.strip().fillna("").eq("").any():
             raise ValueError(f"Missing required values: {column}")
 
     for column in [

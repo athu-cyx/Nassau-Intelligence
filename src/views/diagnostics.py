@@ -94,6 +94,9 @@ def render_diagnostics(df, filters):
         "cost_order_line_scatter",
     )
 
+    from src.ui.scenario_panels import price_panel
+    price_panel(products, filters.margin_threshold)
+
     st.subheader("Financial improvement scenarios")
 
     st.warning(

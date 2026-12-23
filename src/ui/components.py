@@ -29,6 +29,7 @@ def render_metric(
     decimals=2,
     suffix="",
     description=None,
+    trend="",
 ):
 
     slug = re.sub(
@@ -51,6 +52,10 @@ def render_metric(
             ),
             help=description,
         )
+
+
+        if trend:
+            st.markdown(trend, unsafe_allow_html=True)
 
 
 def render_chart(figure, key):
@@ -77,6 +82,28 @@ def render_chart(figure, key):
             "bordercolor": "#52525B",
         },
     )
+
+    if figure.layout.legend.orientation == "h":
+        figure.update_layout(
+            legend=dict(x=0, xanchor="left", y=-0.26, yanchor="top",
+                        title_text="", font_size=11),
+        )
+
+    if figure.layout.yaxis.title.text == "Product Name":
+        names = list(dict.fromkeys(
+            str(name) for trace in figure.data
+            if getattr(trace, "orientation", None) == "h" and trace.y is not None
+            for name in trace.y
+        ))
+        if names:
+            import textwrap
+            figure.update_yaxes(
+                title_text="", tickmode="array", tickvals=names,
+                ticktext=["<br>".join(textwrap.wrap(
+                    name.removeprefix("Wonka Bar - "), 17, break_long_words=False
+                )) for name in names],
+                tickfont_size=10,
+            )
 
     figure.update_xaxes(
         gridcolor="#252529",

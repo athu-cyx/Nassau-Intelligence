@@ -1,10 +1,11 @@
-﻿import numpy as np
+import numpy as np
 import pandas as pd
 
 from src.data.validation import (
     financial_validity,
     valid_units,
     validate_cleaned_data,
+    validate_schema,
 )
 
 
@@ -12,6 +13,8 @@ def clean_dataset(
     raw: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
 
+    validate_schema(raw)
+    raw = raw.reset_index(drop=True)
     df = raw.copy()
 
     text_columns = [

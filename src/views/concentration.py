@@ -100,6 +100,9 @@ def render_concentration(df, filters):
         height=420,
     )
 
+    from src.ui.scenario_panels import stress_panel
+    stress_panel(profit)
+
     st.subheader("Internal portfolio concentration")
 
     metric_grid(

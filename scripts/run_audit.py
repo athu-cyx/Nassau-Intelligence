@@ -42,16 +42,19 @@ def check(name, function):
     try:
         details = function() or {}
         status = details.pop("status", "PASS")
+        require(status in ("PASS", "FAIL"), f"Unexpected audit status {status!r}")
         CHECKS.append({
             "check": name,
             "status": status,
             "details": details,
         })
         print(f"[{status}] {name}", flush=True)
-    except Exception as error:
+    except (OSError, ValueError, RuntimeError, KeyError, AssertionError,
+            subprocess.SubprocessError, ET.ParseError) as error:
         CHECKS.append({
             "check": name,
             "status": "FAIL",
+            "error_type": type(error).__name__,
             "error": str(error),
         })
         print(
@@ -233,7 +236,7 @@ def security_check():
             "Review credential_review.json. "
             "Credential values are not included."
         )
-    git_status = "Not initialized; review in Step 19."
+    git_status = "Git tracking check unavailable."
     local_sensitive = [
         str(path.relative_to(ROOT))
         for path in [
@@ -335,6 +338,7 @@ def regression_tests():
         "skipped": skipped,
     }
 def main():
+    CHECKS.clear()
     before = {
         "raw": sha256(RAW_DATA),
         "processed": sha256(PROCESSED_DATA),
@@ -360,6 +364,10 @@ def main():
     )
     report = {
         "project": "Nassau Intelligence",
+        "source_sha256": {
+            path.relative_to(ROOT).as_posix(): sha256(path)
+            for path in source_files()
+        },
         "institution": "Unified Mentor",
         "audit_id": STAMP,
         "generated_at_utc":

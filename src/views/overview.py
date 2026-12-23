@@ -1,4 +1,6 @@
 from html import escape
+from src.analytics.eda import monthly_summary
+from src.ui.sparkline import monthly_sparkline
 
 import streamlit as st
 
@@ -21,7 +23,7 @@ from src.ui.components import (
 )
 
 
-def render_metric_row(items, key):
+def render_metric_row(items, key, trends=None):
 
     with st.container(key=key):
 
@@ -41,10 +43,21 @@ def render_metric_row(items, key):
                     value,
                     decimals=decimals,
                     suffix=suffix,
+                    trend=(trends or {}).get(label, ""),
                 )
 
 
-def render_financial_metrics(metrics, products):
+def render_financial_metrics(metrics, products, monthly):
+    trends = {
+        label: monthly_sparkline(monthly, field, color)
+        for label, field, color in [
+            ("Total Revenue", "Revenue", "#8CAEFF"),
+            ("Gross Profit", "Gross_Profit", "#4BCFA0"),
+            ("Gross Margin", "Gross Margin (%)", "#4BCFA0"),
+            ("Manufacturing Cost", "Total_Cost", "#FB9393"),
+        ]
+    }
+
 
     render_metric_row(
         [
@@ -70,6 +83,7 @@ def render_financial_metrics(metrics, products):
             ),
         ],
         "ni_primary",
+        trends,
     )
 
     render_metric_row(
@@ -325,7 +339,9 @@ def render_overview(df, filters):
         margin_threshold=filters.margin_threshold,
     )
 
-    render_financial_metrics(metrics, products)
+    render_financial_metrics(metrics, products, monthly_summary(df))
+    if df["Order Date"].dt.to_period("M").nunique() > 1:
+        st.caption("Card lines show monthly values on separate scales. Gaps indicate missing months.")
 
     render_financial_charts(df)
 

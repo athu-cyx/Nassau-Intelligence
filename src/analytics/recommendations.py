@@ -31,9 +31,10 @@ def build_recommendations(df, margin_threshold=65):
 
     actions = []
 
-    def add(priority, area, entity, evidence, action):
+    def add(priority, area, entity, evidence, action, gap=0.0):
 
         actions.append({
+            "_gap": gap,
             "Priority": priority,
             "Area": area,
             "Entity": entity,
@@ -46,6 +47,8 @@ def build_recommendations(df, margin_threshold=65):
         name = row["Product Name"]
         margin = float(row["Gross Margin (%)"])
 
+        gap = max(0.0, float(margin_threshold) * float(row["Revenue"]) / 100
+                  - float(row["Gross_Profit"]))
         if row["Gross_Profit"] < 0:
 
             add(
@@ -54,6 +57,7 @@ def build_recommendations(df, margin_threshold=65):
                 name,
                 f"Gross loss: {row['Gross_Profit']:,.2f}",
                 "Investigate losses and validate cost records.",
+                gap=gap,
             )
 
         elif row["Margin Poor Flag"]:
@@ -89,6 +93,7 @@ def build_recommendations(df, margin_threshold=65):
                     f"{row['Margin Shortfall (pp)']:.2f} pp gap."
                 ),
                 action,
+                gap=gap,
             )
 
     profit = concentration["profit"]
@@ -173,7 +178,7 @@ def build_recommendations(df, margin_threshold=65):
 
     result = pd.DataFrame(
         actions,
-        columns=columns,
+        columns=columns + ["_gap"],
     )
 
     priority_order = {
@@ -191,10 +196,11 @@ def build_recommendations(df, margin_threshold=65):
 
         result = (
             result.sort_values(
-                ["_priority", "Area", "Entity"]
+                ["_priority", "Area", "_gap", "Entity"],
+                ascending=[True, True, False, True],
             )
             .drop(columns="_priority")
             .reset_index(drop=True)
         )
 
-    return result
+    return result.drop(columns="_gap")

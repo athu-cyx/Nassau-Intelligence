@@ -82,6 +82,12 @@ def render_strategy(df, filters):
     )
 
     st.subheader("Strategic action plan")
+    st.caption(
+        "Actions are grouped by priority and area. Within each product group, "
+        "larger gross profit gaps come first. Names break ties. "
+        "The priority selector affects the register and its export only. "
+        "Summary cards and decision evidence use all globally filtered lines."
+    )
 
     if visible.empty:
 
@@ -130,3 +136,5 @@ def render_strategy(df, filters):
         "Pricing changes and discontinuation require "
         "additional demand, operating cost and customer evidence."
     )
+    from src.nassau_review.panel import render_review
+    render_review(df, filters.margin_threshold)

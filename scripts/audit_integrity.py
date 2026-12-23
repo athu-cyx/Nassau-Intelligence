@@ -45,6 +45,8 @@ def server_health_check(output):
         try:
             deadline = time.monotonic() + 60
             healthy = False
+            last_error = "No successful response"
+            retries = 0
             while time.monotonic() < deadline:
                 require(
                     process.poll() is None,
@@ -60,12 +62,15 @@ def server_health_check(output):
                         )
                     if healthy:
                         break
-                except OSError:
-                    pass
+                    last_error = f"HTTP {response.status}"
+                except OSError as error:
+                    last_error = f"{type(error).__name__} {error}"
+                retries += 1
+                print(f"Health retry {retries} - {last_error}", file=log, flush=True)
                 time.sleep(1)
             require(
                 healthy,
-                "Server health endpoint unavailable.",
+                f"Server health endpoint unavailable after {retries} retries. {last_error}",
             )
             with urllib.request.urlopen(
                 address,
@@ -76,6 +81,7 @@ def server_health_check(output):
                     "Dashboard HTTP response failed.",
                 )
             return {
+                "startup_retries": retries,
                 "health_endpoint": "HTTP 200",
                 "dashboard_endpoint": "HTTP 200",
                 "browser_visual_testing":

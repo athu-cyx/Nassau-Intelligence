@@ -17,6 +17,7 @@ def apply_dashboard_style():
     style_files = [
         ROOT / "assets/styles/dashboard.css",
         ROOT / "assets/styles/premium.css",
+        ROOT / "assets/styles/refinements.css",
     ]
 
     css = "\n".join(
@@ -60,7 +61,7 @@ def render_header(page):
                 'Historical data'
                 '</div>'
                 '<div class="ni-status-sub">'
-                'Financial intelligence platform'
+                'Source currency unspecified'
                 '</div>'
                 '</div>',
                 unsafe_allow_html=True,
@@ -108,8 +109,8 @@ def render_filter_context(df, filters):
 
     chips = "".join(
         '<div class="ni-context-item">'
-        f'<b>{escape(str(label))}</b> / '
-        f'{escape(str(value))}'
+        f'<b>{escape(str(label))}</b>'
+        f'<span>{escape(str(value))}</span>'
         '</div>'
         for label, value in items
     )
