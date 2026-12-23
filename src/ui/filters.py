@@ -81,6 +81,34 @@ def reset_filters():
         st.session_state.pop(key, None)
 
 
+
+def _nassau_reset_callback(callback=None):
+    """Preserve existing reset logic and refresh search identity."""
+    def reset(*args, **kwargs):
+        generation = st.session_state.get(
+            "_nassau_search_generation", 0
+        ) + 1
+
+        if callback is not None:
+            callback(*args, **kwargs)
+
+        st.session_state["_nassau_search_generation"] = generation
+
+    return reset
+
+
+def _nassau_search_key(original_key=None):
+    """Keep the current widget until an explicit reset."""
+    generation = st.session_state.get(
+        "_nassau_search_generation", 0
+    )
+
+    if generation == 0:
+        return original_key
+
+    return f"nassau_product_search_{generation}"
+
+
 def render_filters(df):
 
     first_date = df["Order Date"].min().date()
@@ -100,7 +128,7 @@ def render_filters(df):
 
         st.button(
             "Reset filters",
-            on_click=reset_filters,
+            on_click=_nassau_reset_callback(reset_filters),
         )
 
         date_range = st.date_input(
@@ -120,7 +148,7 @@ def render_filters(df):
         product = st.text_input(
             "Product search",
             placeholder="Product name or ID",
-            key="global_product_search",
+            key=_nassau_search_key("global_product_search"),
         )
 
         threshold = st.slider(
