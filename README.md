@@ -88,8 +88,8 @@ Weighted margin is total gross profit divided by total revenue. A target
 is a scenario assumption. Inspect the adjacent five-point scenarios too.
 
 Negative profit requires immediate review. In the evidence panel a margin
-shortfall of 20 percentage points or more is high priority. Smaller
-shortfalls are medium. Fewer than ten lines indicate limited evidence.
+shortfall of 20 percentage points or more is high priority. Shortfalls up to 0.25 pp are monitored.
+Intermediate shortfalls are medium. Fewer than ten lines indicate limited evidence.
 A loss still warrants investigation when the sample is small.
 
 At 65%, nine products fall short by a combined 1,990.74 at fixed sales.
@@ -296,3 +296,25 @@ Actual intervention outcomes require additional observations.
 - Shipping-date anomalies limit logistics conclusions.
 - Margin thresholds are adjustable management assumptions.
 - Future profitability remains uncertain.
+
+### Reading the executive dashboard
+
+KPIs cover the selected dates. YoY measures the selected portion of the last
+calendar year against matching observed months one year earlier, using the
+same division and product search. The prior period can fall outside the date
+selection. Missing months are excluded. Partial months need caution. Growth
+requires a positive baseline. Hover over the help icons for exact amounts.
+The executive PDF reflects the current selection.
+
+Below Target counts every material numerical shortfall, including monitored
+items. Product gaps up to 0.25 percentage points receive Monitor priority.
+Losses take precedence. Price uplift assumes fixed unit cost and volume.
+Cost reduction assumes fixed revenue. These two alternatives must not be added.
+Evidence coverage is limited below 10 order lines, moderate for 10–49 and
+stronger from 50. These operational thresholds do not measure causal confidence.
+
+The next-month baseline uses the last three monthly totals. It requires
+15 consecutive observed calendar months after excluding a partial first
+month, with the selection ending on a month-end. For n historical one-step
+absolute errors, the interval radius is the error at ascending rank
+ceil(0.8 × (n + 1)). Coverage is illustrative, especially under seasonality.

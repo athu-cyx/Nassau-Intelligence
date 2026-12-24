@@ -96,7 +96,10 @@ def main():
         st.error("Dashboard module unavailable.")
         return
 
-    renderer(filtered, filters)
+    if page == "Executive Overview":
+        renderer(filtered, filters, full=df)
+    else:
+        renderer(filtered, filters)
 
     render_footer()
 

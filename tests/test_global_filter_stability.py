@@ -65,7 +65,7 @@ def metric(app, label):
     )
 
     return float(
-        re.sub(r"[^0-9.-]", "", str(item.value))
+        re.sub(r"[^0-9.-]", "", str(item.proto.help or item.value))
     )
 
 

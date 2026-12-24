@@ -1,12 +1,6 @@
-from html import escape
-from src.analytics.eda import monthly_summary
 from src.ui.sparkline import monthly_sparkline
-
+from src.ui.brief import overview_data, display, comparison, render_brief
 import streamlit as st
-
-from src.analytics.kpis import calculate_kpis
-
-from src.analytics.profitability import analyze_products
 
 from src.visualization.eda_charts import (
     monthly_financial_chart,
@@ -23,7 +17,7 @@ from src.ui.components import (
 )
 
 
-def render_metric_row(items, key, trends=None):
+def render_metric_row(items, key, trends=None, deltas=None, total=0):
 
     with st.container(key=key):
 
@@ -38,16 +32,20 @@ def render_metric_row(items, key, trends=None):
 
                 label, value, decimals, suffix = item
 
+                shown, exact = display(label, value, decimals, suffix, total)
                 render_metric(
-                    label,
-                    value,
+                    display_value=shown,
+                    description=exact,
+                    delta=(comparison(label, deltas or {}) or "").lstrip("+") or None,
+                    label=label,
+                    value=value,
                     decimals=decimals,
                     suffix=suffix,
                     trend=(trends or {}).get(label, ""),
                 )
 
 
-def render_financial_metrics(metrics, products, monthly):
+def render_financial_metrics(metrics, products, monthly, deltas):
     trends = {
         label: monthly_sparkline(monthly, field, color)
         for label, field, color in [
@@ -83,7 +81,7 @@ def render_financial_metrics(metrics, products, monthly):
             ),
         ],
         "ni_primary",
-        trends,
+        trends, deltas,
     )
 
     render_metric_row(
@@ -109,12 +107,12 @@ def render_financial_metrics(metrics, products, monthly):
                 4, " pp",
             ),
             (
-                "Margin Review Products",
+                "Below Target",
                 products["Margin Risk Flag"].sum(),
                 0, "",
             ),
         ],
-        "ni_secondary",
+        "ni_secondary", total=len(products),
     )
 
 
@@ -139,7 +137,15 @@ def compact_chart(figure, height=365):
     return figure
 
 
+@st.cache_data(show_spinner=False, max_entries=12)
+def overview_charts(df):
+    return (monthly_financial_chart(df), monthly_margin_chart(df),
+            division_comparison_chart(df), product_revenue_chart(df))
+
+
 def render_financial_charts(df):
+
+    financial, margin, divisions, revenue = overview_charts(df)
 
     render_section(
         "Financial performance",
@@ -152,7 +158,7 @@ def render_financial_charts(df):
 
         render_chart(
             compact_chart(
-                monthly_financial_chart(df)
+                financial
             ),
             "overview_monthly_financial",
         )
@@ -161,93 +167,16 @@ def render_financial_charts(df):
 
         render_chart(
             compact_chart(
-                monthly_margin_chart(df)
+                margin
             ),
             "overview_margin_trend",
         )
 
 
-def render_insight(label, name, value, accent):
-
-    label = escape(str(label))
-    name = escape(str(name))
-    value = escape(str(value))
-
-    with st.container(border=True):
-
-        st.markdown(
-            f"""
-            <div class="ni-insight">
-                <div class="ni-insight-label">{label}</div>
-                <div class="ni-insight-name">{name}</div>
-                <div class="ni-insight-value"
-                     style="color:{accent}">
-                    {value}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+    return divisions, revenue
 
 
-def render_insights(products):
-
-    render_section(
-        "Portfolio highlights",
-        "Leading products and areas requiring margin review.",
-    )
-
-    profit = products.loc[
-        products["Gross_Profit"].idxmax()
-    ]
-
-    best_margin = products.loc[
-        products["Gross Margin (%)"].idxmax()
-    ]
-
-    worst_margin = products.loc[
-        products["Gross Margin (%)"].idxmin()
-    ]
-
-    left, middle, right = st.columns(
-        3, gap="small"
-    )
-
-    with left:
-
-        render_insight(
-            "Highest gross profit",
-            profit["Product Name"],
-            format_number(profit["Gross_Profit"]),
-            "#4BCFA0",
-        )
-
-    with middle:
-
-        render_insight(
-            "Highest gross margin",
-            best_margin["Product Name"],
-            format_number(
-                best_margin["Gross Margin (%)"],
-                suffix="%",
-            ),
-            "#8CAEFF",
-        )
-
-    with right:
-
-        render_insight(
-            "Lowest gross margin",
-            worst_margin["Product Name"],
-            format_number(
-                worst_margin["Gross Margin (%)"],
-                suffix="%",
-            ),
-            "#F87171",
-        )
-
-
-def render_portfolio_charts(df):
+def render_portfolio_charts(divisions, revenue):
 
     render_section("Portfolio performance")
 
@@ -257,7 +186,7 @@ def render_portfolio_charts(df):
 
         render_chart(
             compact_chart(
-                division_comparison_chart(df),
+                divisions,
                 height=500,
             ),
             "overview_divisions",
@@ -265,7 +194,7 @@ def render_portfolio_charts(df):
 
     with right:
 
-        figure = product_revenue_chart(df)
+        figure = revenue
 
         figure.update_layout(
             height=500,
@@ -330,23 +259,15 @@ def render_product_table(products):
     )
 
 
-def render_overview(df, filters):
+def render_overview(df, filters, full=None):
 
-    metrics = calculate_kpis(df)
-
-    products, _ = analyze_products(
-        df,
-        margin_threshold=filters.margin_threshold,
+    metrics, products, monthly, (deltas, note), rows = overview_data(
+        full if full is not None else df, filters
     )
-
-    render_financial_metrics(metrics, products, monthly_summary(df))
-    if df["Order Date"].dt.to_period("M").nunique() > 1:
+    st.caption(note)
+    render_financial_metrics(metrics, products, monthly, deltas)
+    render_brief(filters, rows, metrics, note, deltas)
+    if len(monthly) > 1:
         st.caption("Card lines show monthly values on separate scales. Gaps indicate missing months.")
-
-    render_financial_charts(df)
-
-    render_insights(products)
-
-    render_portfolio_charts(df)
-
+    render_portfolio_charts(*render_financial_charts(df))
     render_product_table(products)

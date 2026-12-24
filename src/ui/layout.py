@@ -43,7 +43,7 @@ def render_header(page):
 
             st.markdown(
                 '<div class="ni-eyebrow">'
-                'Analytics workspace / Unified Mentor'
+                'Nassau Candy Distributor'
                 '</div>',
                 unsafe_allow_html=True,
             )

@@ -38,6 +38,7 @@ def test_filtered_overview_trends():
     assert sum('class="ni-spark"' in m.value for m in app.markdown) == 4
     app.text_input(key="global_product_search").set_value("Kazookles").run(timeout=45)
     assert not app.exception
-    assert app.metric[0].value == "1,205.75"
+    assert app.metric[0].value == "1.21K"
+    assert app.metric[0].proto.help == "1,205.75"
     app.text_input(key="global_product_search").set_value("no-such-product-324").run(timeout=45)
     assert not app.exception and not app.metric

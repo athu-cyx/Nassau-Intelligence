@@ -16,7 +16,7 @@ def render_navigation():
         '<div>'
         '<div class="ni-brand-name">Nassau Intelligence</div>'
         '<div class="ni-brand-subtitle">'
-        'Financial Intelligence</div>'
+        'Candy Manufacturing</div>'
         '</div>'
         '</div>'
         '<div class="ni-label">Analytics workspace</div>'
@@ -41,8 +41,8 @@ def render_navigation():
 
         st.markdown(
             '<div class="ni-sidebar-foot">'
-            '<strong>Unified Mentor</strong>'
-            '<span>Historical financial analysis</span>'
+            '<strong>Historical orders</strong>'
+            '<span>Source currency unspecified</span>'
             '</div>',
             unsafe_allow_html=True,
         )

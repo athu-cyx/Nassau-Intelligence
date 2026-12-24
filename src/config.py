@@ -1,9 +1,9 @@
 APP_NAME = "Nassau Intelligence"
 
-APP_TITLE = "NASSAU INTELLIGENCE"
+APP_TITLE = "Nassau Intelligence"
 
 APP_SUBTITLE = (
-    "Product Line Profitability & Margin Performance Analysis"
+    "Candy Manufacturing — Financial Performance Dashboard"
 )
 
 INSTITUTION = "Unified Mentor"

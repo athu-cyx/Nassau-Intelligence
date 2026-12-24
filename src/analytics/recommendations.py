@@ -1,3 +1,4 @@
+from src.analytics.brief import intervention
 import pandas as pd
 
 from src.analytics.cost_analysis import (
@@ -45,56 +46,13 @@ def build_recommendations(df, margin_threshold=65):
     for _, row in products.iterrows():
 
         name = row["Product Name"]
-        margin = float(row["Gross Margin (%)"])
 
         gap = max(0.0, float(margin_threshold) * float(row["Revenue"]) / 100
                   - float(row["Gross_Profit"]))
-        if row["Gross_Profit"] < 0:
-
-            add(
-                "Critical",
-                "Product profitability",
-                name,
-                f"Gross loss: {row['Gross_Profit']:,.2f}",
-                "Investigate losses and validate cost records.",
-                gap=gap,
-            )
-
-        elif row["Margin Poor Flag"]:
-
-            priority = (
-                "High"
-                if row["Risk Level"] == "High"
-                else "Medium"
-            )
-
-            action = (
-                "Review pricing, discounts and "
-                "manufacturing costs."
-            )
-
-            if row["Portfolio Review Flag"]:
-                action += (
-                    " Assess demand and portfolio viability."
-                )
-
-            if row["Small Sample Flag"]:
-                action += (
-                    " Collect more observations before action."
-                )
-
-            add(
-                priority,
-                "Margin improvement",
-                name,
-                (
-                    f"Margin {margin:.2f}% versus "
-                    f"{margin_threshold:.2f}% target; "
-                    f"{row['Margin Shortfall (pp)']:.2f} pp gap."
-                ),
-                action,
-                gap=gap,
-            )
+        if row["Gross_Profit"] < 0 or row["Margin Poor Flag"]:
+            priority, evidence, action = intervention(row, margin_threshold)
+            area = "Product profitability" if row["Gross_Profit"] < 0 else "Margin improvement"
+            add(priority, area, name, evidence, action, gap=gap)
 
     profit = concentration["profit"]
 

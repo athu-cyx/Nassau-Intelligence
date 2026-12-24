@@ -56,7 +56,7 @@ def revenue(app):
     )
 
     return float(
-        re.sub(r"[^0-9.-]", "", str(metric.value))
+        re.sub(r"[^0-9.-]", "", str(metric.proto.help))
     )
 
 

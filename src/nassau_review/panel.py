@@ -27,7 +27,7 @@ def render_review(frame, target):
                      "Rows are ordered by gap, then product name. Priority describes severity.")
             st.dataframe(p.drop(columns=["Review", "Cost"]).round(2))
             st.caption("Negative gross profit is critical. A shortfall of at least 20 percentage "
-                       "points is high. Smaller shortfalls are medium. Fewer than 10 lines "
+                       "points is high. Monitor up to 0.25 pp. Intermediate shortfalls are medium. Fewer than 10 lines "
                        "trigger a sample check. These cutoffs are review conventions. "
                        "A gap represents a hypothetical cost reduction at fixed sales.")
             st.download_button("Download product evidence", p.round(4).to_csv().encode("utf-8-sig"),

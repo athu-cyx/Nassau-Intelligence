@@ -165,7 +165,7 @@ def test_application_startup():
 
     titles = [item.value for item in app.title]
 
-    assert "NASSAU INTELLIGENCE" in titles
+    assert "Nassau Intelligence" in titles
 
 
 def test_actual_dashboard_revenue(df):
@@ -175,7 +175,7 @@ def test_actual_dashboard_revenue(df):
     assert not app.exception
 
     metrics = {
-        item.label: item.value
+        item.label: item.proto.help if item.label == "Total Revenue" else item.value
         for item in app.metric
     }
 
@@ -197,7 +197,7 @@ def test_dashboard_division_filter(df):
     assert not app.exception
 
     metrics = {
-        item.label: item.value
+        item.label: item.proto.help if item.label == "Total Revenue" else item.value
         for item in app.metric
     }
 
@@ -222,7 +222,7 @@ def test_dashboard_product_search():
     assert not app.exception
 
     metrics = {
-        item.label: item.value
+        item.label: item.proto.help if item.label == "Total Revenue" else item.value
         for item in app.metric
     }
 
@@ -242,11 +242,11 @@ def test_dashboard_threshold():
     assert not app.exception
 
     metrics = {
-        item.label: item.value
+        item.label: item.proto.help if item.label == "Total Revenue" else item.value
         for item in app.metric
     }
 
-    assert metrics["Margin Review Products"] == "1"
+    assert metrics["Below Target"] == "1/15"
 
 
 def test_dashboard_empty_result():

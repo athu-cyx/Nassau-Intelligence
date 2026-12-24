@@ -30,6 +30,8 @@ def render_metric(
     suffix="",
     description=None,
     trend="",
+    display_value=None,
+    delta=None,
 ):
 
     slug = re.sub(
@@ -45,12 +47,14 @@ def render_metric(
 
         st.metric(
             label,
-            format_number(
+            display_value if display_value is not None else format_number(
                 value,
                 decimals=decimals,
                 suffix=suffix,
             ),
             help=description,
+            delta=delta,
+            delta_color="off" if label == "Manufacturing Cost" or (delta and delta.startswith("0")) else "normal",
         )
 
 

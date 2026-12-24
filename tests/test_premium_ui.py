@@ -72,8 +72,10 @@ def test_premium_application_rendering():
         for item in app.metric
     }
 
-    assert metrics["Total Revenue"] == "141,783.63"
+    assert metrics["Total Revenue"] == "141.78K"
+    assert app.metric[0].proto.help == "141,783.63"
 
-    assert metrics["Gross Profit"] == "93,442.80"
+    assert metrics["Gross Profit"] == "93.44K"
+    assert app.metric[1].proto.help == "93,442.80"
 
     assert metrics["Gross Margin"] == "65.91%"

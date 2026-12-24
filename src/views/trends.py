@@ -80,6 +80,7 @@ def render_trends(df, filters):
 
     from src.ui.scenario_panels import growth_panel
     growth_panel(monthly)
+    render_outlook(monthly, filters)
 
     render_chart(
         grouped_margin_trend(
@@ -143,3 +144,21 @@ def render_trends(df, filters):
         "Missing months are not treated as zero margins. "
         "Partial periods require cautious comparison."
     )
+
+def render_outlook(monthly, filters):
+    from src.analytics.brief import outlook
+
+    with st.container(border=True):
+        st.subheader("Next-month outlook")
+        result = outlook(monthly, filters.start_date, filters.end_date)
+        if result is None:
+            st.caption("Select at least 15 consecutive observed months and finish on a month-end. "
+                       "The outlook excludes an incomplete starting month.")
+            return
+        month, n, table = result
+        st.write(f"**{month}** · Illustrative 80% prediction intervals")
+        st.dataframe(table.style.format(precision=2, thousands=","), hide_index=True)
+        st.caption(f"Baseline = mean of the last three months. Bands use {n} rolling one-month "
+                   "absolute errors. Each historical forecast used only the preceding three months. "
+                   "Revenue has a zero floor. Seasonality, trends and limited history can reduce "
+                   "coverage. These estimates assume the existing sales mix continues.")
