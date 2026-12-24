@@ -41,6 +41,8 @@ def render_diagnostics(df, filters):
         "margin risks and improvement scenarios."
     )
 
+    from src.ui.card_plots import card_plots
+    plots = card_plots(df, "diagnostics", filters.margin_threshold)
     metric_grid(
         [
             (
@@ -64,7 +66,7 @@ def render_diagnostics(df, filters):
                 0, "",
             ),
         ],
-        "ni_primary",
+        "ni_primary", plots=plots[:4],
     )
 
     st.caption(
@@ -125,7 +127,7 @@ def render_diagnostics(df, filters):
                 0, "",
             ),
         ],
-        "ni_secondary",
+        "ni_secondary", plots=plots[4:],
     )
 
     render_chart(

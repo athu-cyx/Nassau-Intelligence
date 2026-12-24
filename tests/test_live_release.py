@@ -22,7 +22,7 @@ synchronize()
 from src.analytics.recommendations import assess
 assert assess is priority.assess
 signature(products.render_products).bind(None, None, full=None)
-assert navigation.NAV_BUILD == "NI-R1"
+assert navigation.NAV_BUILD == "NI-R2"
 synchronize()
 assert assess is priority.assess
 """], cwd=ROOT, check=True, timeout=90)
@@ -36,6 +36,10 @@ def test_all_pages_theme_and_chart_reset():
             app.sidebar.radio[0].set_value(page).run()
             assert not app.exception and not app.error, page
             assert app.toggle(key="ni_day").value == light
+            mini = [m.value for m in app.markdown if 'class="ni-mini ' in m.value]
+            assert len(mini) == {"Executive Overview":5, "Cost & Margin Diagnostics":7,
+                                 "Profit Concentration":8}.get(page,4), page
+            assert all('<svg role="img"' in plot for plot in mini)
             charts = app.get("plotly_chart")
             assert len(charts) == expected, page
             for chart in charts:

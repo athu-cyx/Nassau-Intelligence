@@ -466,3 +466,30 @@
  [data-testid="stMain"] [data-testid="stMainBlockContainer"] {padding-inline:12px!important}
  [data-testid="stMain"] .st-key-ni_header [data-testid="stColumn"]:first-child {width:100%!important}
 }
+
+/* R2 • Filtered KPI detail */
+.ni-mini {width:100%;line-height:1.1;margin-top:3px}
+.ni-mini svg {display:block;width:100%;height:34px;overflow:visible}
+.ni-mini circle,.ni-mini rect[class] {fill:currentColor}
+.ni-mini small,.ni-mini-note {display:block;font:500 11px/1.3 system-ui;color:#b6c4d6;margin-top:4px}
+.ni-ink-0 {color:#81afff}
+.ni-ink-1 {color:#4dd7b0}
+.ni-ink-2 {color:#e6b360}
+.ni-ink-3 {color:#ff8793}
+[data-testid="stMain"] .st-key-ni_primary [class*="st-key-ni_kpi_"]:has(.ni-mini) {min-height:0!important}
+
+/* KPI symbols preserve keyboard focus and the exact-value tooltip. */
+.st-key-ni_kpi_total_revenue {--ni-symbol:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTMgMTlWNUgyMVYxOVpNMyA5UTcgOSA3IDVNMTcgNVExNyA5IDIxIDlNMyAxNVE3IDE1IDcgMTlNMTcgMTlRMTcgMTUgMjEgMTVNMTUgMTJBMyAzIDAgMSAxIDkgMTJBMyAzIDAgMSAxIDE1IDEyWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=")}
+.st-key-ni_kpi_gross_profit {--ni-symbol:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTMgMTdMOSAxMUwxMyAxNUwyMSA2TTE0IDZIMjFWMTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+")}
+.st-key-ni_kpi_gross_margin {--ni-symbol:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTUgMTlMMTkgNU0xMCA3QTMgMyAwIDEgMSA0IDdBMyAzIDAgMSAxIDEwIDdNMjAgMTdBMyAzIDAgMSAxIDE0IDE3QTMgMyAwIDEgMSAyMCAxNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=")}
+.st-key-ni_kpi_manufacturing_cost {--ni-symbol:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTMgMjFWNEg3TDggMTJMMTQgOFYxMkwyMSA4VjIxWk03IDE3SDhNMTIgMTdIMTNNMTcgMTdIMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+")}
+.st-key-ni_kpi_units_sold {--ni-symbol:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTMgN0wxMiAyTDIxIDdWMTdMMTIgMjJMMyAxN1pNMyA3TDEyIDEyTDIxIDdNMTIgMTJWMjJNNy41IDQuNUwxNi41IDkuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=")}
+.st-key-ni_kpi_profit_per_unit {--ni-symbol:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTMgM0gxMkwyMSAxMkwxMiAyMUwzIDEyWk05IDcuNUExLjUgMS41IDAgMSAxIDYgNy41QTEuNSAxLjUgMCAxIDEgOSA3LjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+")}
+.st-key-ni_kpi_products {--ni-symbol:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTMgM0gxMFYxMEgzWk0xNCAzSDIxVjEwSDE0Wk0zIDE0SDEwVjIxSDNaTTE0IDE0SDIxVjIxSDE0WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=")}
+.st-key-ni_kpi_margin_volatility {--ni-symbol:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTIgMTJINkw5IDNMMTQgMjFMMTcgMTJIMjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+")}
+.st-key-ni_kpi_below_target {--ni-symbol:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDNMMjIgMjFIMlpNMTIgMTBWMTRNMTIgMTdWMTcuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=")}
+@supports (mask-image:linear-gradient(black,black)) {
+[data-testid="stMain"] :is(.st-key-ni_kpi_total_revenue,.st-key-ni_kpi_gross_profit,.st-key-ni_kpi_gross_margin,.st-key-ni_kpi_manufacturing_cost,.st-key-ni_kpi_units_sold,.st-key-ni_kpi_profit_per_unit,.st-key-ni_kpi_products,.st-key-ni_kpi_margin_volatility,.st-key-ni_kpi_below_target) [data-testid="stTooltipHoverTarget"] button {position:relative!important;width:18px!important;height:18px!important;background:transparent!important;padding:0!important}
+[data-testid="stMain"] :is(.st-key-ni_kpi_total_revenue,.st-key-ni_kpi_gross_profit,.st-key-ni_kpi_gross_margin,.st-key-ni_kpi_manufacturing_cost,.st-key-ni_kpi_units_sold,.st-key-ni_kpi_profit_per_unit,.st-key-ni_kpi_products,.st-key-ni_kpi_margin_volatility,.st-key-ni_kpi_below_target) [data-testid="stTooltipHoverTarget"] button > svg {visibility:hidden!important}
+[data-testid="stMain"] :is(.st-key-ni_kpi_total_revenue,.st-key-ni_kpi_gross_profit,.st-key-ni_kpi_gross_margin,.st-key-ni_kpi_manufacturing_cost,.st-key-ni_kpi_units_sold,.st-key-ni_kpi_profit_per_unit,.st-key-ni_kpi_products,.st-key-ni_kpi_margin_volatility,.st-key-ni_kpi_below_target) [data-testid="stTooltipHoverTarget"] button::after {content:"";position:absolute;inset:0;pointer-events:none;background:currentColor;mask:var(--ni-symbol) center/contain no-repeat;-webkit-mask:var(--ni-symbol) center/contain no-repeat}
+}

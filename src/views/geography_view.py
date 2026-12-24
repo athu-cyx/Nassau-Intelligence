@@ -45,6 +45,8 @@ def render_geography(df, filters):
     states = tables["state_performance"]
     countries = tables["country_performance"]
 
+    from src.ui.card_plots import card_plots
+    plots = card_plots(df, "geography_view", filters.margin_threshold)
     metric_grid(
         [
             (
@@ -68,7 +70,7 @@ def render_geography(df, filters):
                 0, "",
             ),
         ],
-        "ni_primary",
+        "ni_primary", plots=plots[:4],
     )
 
     st.subheader("Factory network")

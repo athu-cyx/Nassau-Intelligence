@@ -30,6 +30,8 @@ def render_trends(df, filters):
         "and monthly financial performance."
     )
 
+    from src.ui.card_plots import card_plots
+    plots = card_plots(df, "trends", filters.margin_threshold)
     metric_grid(
         [
             (
@@ -53,7 +55,7 @@ def render_trends(df, filters):
                 2, "%",
             ),
         ],
-        "ni_primary",
+        "ni_primary", plots=plots[:4],
     )
 
     st.info(

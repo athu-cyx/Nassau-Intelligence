@@ -35,6 +35,8 @@ def render_strategy(df, filters):
         f"Shortfalls up to {POLICY.tolerance:g} pp are monitored unless the product loses money."
     )
 
+    from src.ui.card_plots import action_plots
+    plots = action_plots(recommendations)
     metric_grid(
         [
             (
@@ -61,7 +63,7 @@ def render_strategy(df, filters):
                 0, "",
             ),
         ],
-        "ni_primary",
+        "ni_primary", plots=plots[:4],
     )
 
     from src.ui.scenario_panels import opportunity_panel

@@ -4,7 +4,7 @@ from inspect import signature
 import sys
 from threading import RLock
 
-BUILD = "NI-R1"
+BUILD = "NI-R2"
 _lock = RLock()
 
 # Dependencies before their consumers. Never reload Streamlit or other libraries.
@@ -31,7 +31,8 @@ def _outdated():
         ("ui.components", "CHART_BUILD"),
     ):
         module = sys.modules.get("src." + name)
-        if module is not None and not hasattr(module, feature):
+        if module is not None and (not hasattr(module, feature) or
+                                   (feature.endswith("_BUILD") and getattr(module, feature) != BUILD)):
             return True
     products = sys.modules.get("src.views.products")
     if products is not None:

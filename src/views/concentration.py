@@ -49,6 +49,8 @@ def render_concentration(df, filters):
     revenue_summary = summary["revenue"]
     profit_summary = summary["profit"]
 
+    from src.ui.card_plots import card_plots
+    plots = card_plots(df, "concentration", threshold)
     metric_grid(
         [
             (
@@ -72,7 +74,7 @@ def render_concentration(df, filters):
                 2, "%",
             ),
         ],
-        "ni_primary",
+        "ni_primary", plots=plots[:4],
     )
 
     render_chart(
@@ -128,7 +130,7 @@ def render_concentration(df, filters):
                 2, "",
             ),
         ],
-        "ni_secondary",
+        "ni_secondary", plots=plots[4:],
     )
 
     st.caption(

@@ -39,7 +39,7 @@ def render_metric_row(items, key, trends=None, deltas=None, total=0):
                 )
 
 
-def render_financial_metrics(metrics, products, monthly, deltas):
+def render_financial_metrics(metrics, products, monthly, deltas, secondary):
     trends = {
         label: monthly_sparkline(monthly, field, color)
         for label, field, color in [
@@ -107,6 +107,7 @@ def render_financial_metrics(metrics, products, monthly, deltas):
             ),
         ],
         "ni_secondary", total=len(products),
+        trends=dict(zip(("Units Sold", "Profit per Unit", "Products", "Margin Volatility", "Below Target"), secondary)),
     )
 
 
@@ -259,10 +260,12 @@ def render_overview(df, filters, full=None):
         full if full is not None else df, filters
     )
     st.caption(note)
-    render_financial_metrics(metrics, products, monthly, deltas)
+    from src.ui.card_plots import card_plots
+    render_financial_metrics(metrics, products, monthly, deltas,
+                             card_plots(df, "overview", filters.margin_threshold))
     slot = render_brief(filters, rows, metrics, note, deltas, products, monthly)
     if len(monthly) > 1:
-        st.caption("Card lines show monthly values on separate scales. Gaps indicate missing months.")
+        st.caption("Lines use separate scales. To date shows cumulative volatility. Gaps indicate missing months.")
     render_portfolio_charts(*render_financial_charts(monthly, products, filters.margin_threshold))
     from src.ui.scenario_panels import _waterfall
     _waterfall("Revenue to gross profit", ["Revenue","Cost","Gross profit"],

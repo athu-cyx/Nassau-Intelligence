@@ -38,6 +38,8 @@ def render_divisions(df, filters):
         "efficiency across business divisions."
     )
 
+    from src.ui.card_plots import card_plots
+    plots = card_plots(df, "division_view", filters.margin_threshold)
     metric_grid(
         [
             ("Divisions", len(divisions), 0, ""),
@@ -57,7 +59,7 @@ def render_divisions(df, filters):
                 0, "",
             ),
         ],
-        "ni_primary",
+        "ni_primary", plots=plots[:4],
     )
 
     st.info(

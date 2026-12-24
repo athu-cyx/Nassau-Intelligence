@@ -21,3 +21,10 @@ background:#122039;padding:4px 8px;border-radius:6px}
 [data-testid="stMain"] [data-testid="stMetricDelta"] p {color:#ebf6ff!important}
 [data-testid="stMain"] [data-testid="stMetricLabel"] button {color:#203853!important;background:transparent!important}
 [data-testid="stMain"] [data-testid="stHeader"] {background:transparent!important}
+
+[data-testid="stMain"] .ni-mini small,[data-testid="stMain"] .ni-mini-note {color:#41536b!important}
+.ni-ink-0 {color:#205ab9}
+.ni-ink-1 {color:#00765e}
+.ni-ink-2 {color:#995700}
+.ni-ink-3 {color:#c42d52}
+[data-testid="stMain"] .ni-spark {filter:brightness(.66) saturate(1.45)}

@@ -7,7 +7,7 @@ from src.ui.components import (
 )
 
 
-def metric_grid(items, key):
+def metric_grid(items, key, plots=None):
 
     with st.container(key=key):
 
@@ -16,7 +16,7 @@ def metric_grid(items, key):
             gap="small",
         )
 
-        for column, item in zip(columns, items):
+        for i, (column, item) in enumerate(zip(columns, items)):
 
             label, value, decimals, suffix = item
 
@@ -27,6 +27,7 @@ def metric_grid(items, key):
                     value,
                     decimals=decimals,
                     suffix=suffix,
+                    trend=plots[i] if plots else "",
                 )
 
 

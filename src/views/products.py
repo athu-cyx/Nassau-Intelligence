@@ -40,6 +40,8 @@ def render_products(df, filters, full=None):
         "and financial contribution."
     )
 
+    from src.ui.card_plots import card_plots
+    plots = card_plots(df, "products", filters.margin_threshold)
     metric_grid(
         [
             ("Total Products", len(products), 0, ""),
@@ -59,7 +61,7 @@ def render_products(df, filters, full=None):
                 0, "",
             ),
         ],
-        "ni_primary",
+        "ni_primary", plots=plots[:4],
     )
 
     from src.ui.detail import product_detail
