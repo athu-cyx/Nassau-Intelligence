@@ -493,3 +493,6 @@
 [data-testid="stMain"] :is(.st-key-ni_kpi_total_revenue,.st-key-ni_kpi_gross_profit,.st-key-ni_kpi_gross_margin,.st-key-ni_kpi_manufacturing_cost,.st-key-ni_kpi_units_sold,.st-key-ni_kpi_profit_per_unit,.st-key-ni_kpi_products,.st-key-ni_kpi_margin_volatility,.st-key-ni_kpi_below_target) [data-testid="stTooltipHoverTarget"] button > svg {visibility:hidden!important}
 [data-testid="stMain"] :is(.st-key-ni_kpi_total_revenue,.st-key-ni_kpi_gross_profit,.st-key-ni_kpi_gross_margin,.st-key-ni_kpi_manufacturing_cost,.st-key-ni_kpi_units_sold,.st-key-ni_kpi_profit_per_unit,.st-key-ni_kpi_products,.st-key-ni_kpi_margin_volatility,.st-key-ni_kpi_below_target) [data-testid="stTooltipHoverTarget"] button::after {content:"";position:absolute;inset:0;pointer-events:none;background:currentColor;mask:var(--ni-symbol) center/contain no-repeat;-webkit-mask:var(--ni-symbol) center/contain no-repeat}
 }
+
+/* Keep the caption inside the card's original padding in both themes. */
+[data-testid="stMain"] [class*="st-key-ni_kpi_"] [data-testid="stMarkdownContainer"]:has(.ni-mini,.ni-mini-note) {margin-bottom:0!important}
