@@ -109,6 +109,19 @@ def _nassau_search_key(original_key=None):
     return f"nassau_product_search_{generation}"
 
 
+
+def _nassau_global_key(name, original_key=None):
+    """Refresh global filter widgets after an explicit reset."""
+    generation = st.session_state.get(
+        "_nassau_search_generation", 0
+    )
+
+    if generation == 0:
+        return original_key
+
+    return f"nassau_global_{name}_{generation}"
+
+
 def render_filters(df):
 
     first_date = df["Order Date"].min().date()
@@ -136,13 +149,13 @@ def render_filters(df):
             value=(first_date, last_date),
             min_value=first_date,
             max_value=last_date,
-            key="global_date_range",
+            key=_nassau_global_key("date", "global_date_range"),
         )
 
         division = st.selectbox(
             "Division",
             options=divisions,
-            key="global_division",
+            key=_nassau_global_key("division", "global_division"),
         )
 
         product = st.text_input(
@@ -157,7 +170,7 @@ def render_filters(df):
             max_value=100.0,
             value=DEFAULT_MARGIN_THRESHOLD,
             step=0.5,
-            key="global_margin_threshold",
+            key=_nassau_global_key("threshold", "global_margin_threshold"),
         )
 
         st.caption(
