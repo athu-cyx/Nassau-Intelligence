@@ -96,7 +96,7 @@ def main():
         st.error("Dashboard module unavailable.")
         return
 
-    if page == "Executive Overview":
+    if page in ("Executive Overview", "Product Profitability"):
         renderer(filtered, filters, full=df)
     else:
         renderer(filtered, filters)

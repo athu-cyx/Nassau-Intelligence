@@ -92,4 +92,5 @@ def export_table(
         file_name=f"nassau_{key}.csv",
         mime="text/csv",
         key=f"export_{key}",
+        on_click="ignore",
     )

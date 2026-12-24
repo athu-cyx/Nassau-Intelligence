@@ -68,6 +68,6 @@ def test_rank_within_area(monkeypatch):
     monkeypatch.setattr(engine, "analyze_divisions", lambda d: pd.DataFrame({"Structural Margin Risk Flag": [False]}))
     monkeypatch.setattr(engine, "region_performance", lambda d: pd.DataFrame({"Revenue Dependency Flag": [False]}))
     result = engine.build_recommendations(frame)
-    # 28.56 for Zulu, 16.04 for Beta, 15.50 for Alpha and Delta (name tie-break).
-    assert result.loc[result.Area.eq("Margin improvement"), "Entity"].tolist() == ["Zulu", "Beta", "Alpha", "Delta"]
+    # Financial exposure breaks severity ties. Identical scores sort by product name.
+    assert result.loc[result.Area.eq("Margin improvement"), "Entity"].tolist() == ["Zulu", "Alpha", "Delta", "Beta"]
     assert list(result) == ["Priority", "Area", "Entity", "Evidence", "Recommended Action"]

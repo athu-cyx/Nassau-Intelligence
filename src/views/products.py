@@ -22,7 +22,13 @@ from src.ui.analytics_panels import (
 )
 
 
-def render_products(df, filters):
+@st.cache_data(show_spinner=False, max_entries=16)
+def product_figures(products, margin):
+    return (profitability_leaderboard(products),margin_leaderboard(products,margin),
+            profit_contribution_chart(products),profit_per_unit_chart(products))
+
+
+def render_products(df, filters, full=None):
 
     products, thresholds = analyze_products(
         df,
@@ -57,16 +63,13 @@ def render_products(df, filters):
     )
 
     from src.ui.detail import product_detail
-    product_detail(df, products, filters.margin_threshold)
+    product_detail(df, products, filters, full)
 
     st.subheader("Profitability leaderboards")
 
+    profit, margin, contribution, unit = product_figures(products, thresholds["margin_threshold"])
     chart_pair(
-        profitability_leaderboard(products),
-        margin_leaderboard(
-            products,
-            thresholds["margin_threshold"],
-        ),
+        profit, margin,
         "products_leaderboard",
         height=620,
     )
@@ -79,8 +82,7 @@ def render_products(df, filters):
     )
 
     chart_pair(
-        profit_contribution_chart(products),
-        profit_per_unit_chart(products),
+        contribution, unit,
         "products_contribution",
         height=620,
     )
@@ -127,7 +129,7 @@ def render_products(df, filters):
             "Margin Rank",
             "Performance Category",
             "Small Sample Flag",
-            "Recommended Action",
+            "Margin severity", "Priority", "Score", "Recommended Action",
         ],
     )
 

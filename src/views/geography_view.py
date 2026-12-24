@@ -3,7 +3,7 @@ import streamlit as st
 from src.analytics.geography import analyze_geography
 
 from src.visualization.geography_charts import (
-    factory_location_map,
+    offline_factory_map,
     financial_comparison,
     regional_margin_chart,
     state_revenue_chart,
@@ -74,13 +74,13 @@ def render_geography(df, filters):
     st.subheader("Factory network")
 
     render_chart(
-        factory_location_map(factories),
+        offline_factory_map(factories),
         "geography_factory_map",
     )
 
     st.caption(
         "Marker size represents revenue. Color represents "
-        "gross margin. Coordinates come from reference data."
+        "gross margin. Coordinates come from reference data. Simplified state outlines from the US Census Bureau, Geography Division (2009)."
     )
 
     chart_pair(

@@ -4,7 +4,7 @@ import pandas as pd
 from src.analytics.pareto import build_pareto_table
 from src.analytics.scenarios import bridge
 
-from src.analytics.priority import decision, ORDER
+from src.analytics.priority import decision, ORDER, assess
 
 
 def comparisons(full, filters):
@@ -12,6 +12,8 @@ def comparisons(full, filters):
 
     end = pd.Timestamp(filters.end_date)
     start = max(pd.Timestamp(filters.start_date), pd.Timestamp(end.year, 1, 1))
+    if end.month == 2 and end.day == 29 and start == end:
+        return {}, "YoY unavailable for an isolated leap day."
     # Match the same visible calendar window in the preceding year.
     windows = []
     for offset in (1, 0):
@@ -38,6 +40,8 @@ def comparisons(full, filters):
     note = (f"Totals cover the full selection. YoY compares {interval} in "
             f"{end.year} vs {end.year-1}, matching {selected}. "
             "Partial months can affect comparisons.")
+    if start - pd.DateOffset(years=1) < full["Order Date"].min().normalize():
+        note += " Prior window starts before the first available order."
     return deltas, note
 
 
@@ -51,9 +55,11 @@ def findings(p, target):
     core = ranked[ranked["Core Contributor"]]
     share = core["Individual Contribution (%)"].sum()
     weakest = p.loc[p["Gross Margin (%)"].idxmin()]
+    if "Priority" not in p:
+        p = assess(p, target)
     choices = []
     for i, row in p.loc[below].iterrows():
-        kind, score = decision(row.Revenue, row.Gross_Profit, row.get("Records", 0), target)
+        kind, score = row.Priority, row.Score
         choices.append((ORDER[kind], -score, -gap.loc[i], row["Product Name"], kind))
     action = "All products meet the target."
     if choices:
@@ -85,26 +91,16 @@ def intervention(row, target):
     sparse = bool(row["Small Sample Flag"])
     lines = int(row.get("Records", 0))
     evidence = "Limited" if sparse else "Moderate" if lines < 50 else "Stronger"
-    priority, score = decision(sales, profit, lines, target)
+    if "Priority" not in row:
+        row = assess(pd.DataFrame([dict(row)]), target).iloc[0]
+    priority, score = row["Priority"], row["Score"]
     increase = (f"{100*gap/((1-target/100)*sales):,.2f}%"
                 if target < 100 else "unattainable at positive cost")
     detail = (f"Margin {100*profit/sales:.2f}% vs {target:g}% ({delta:.2f} pp short). "
               f"Gross profit gap {gap:,.2f}. Reduce cost by {gap:,.2f} "
               f"({100*gap/cost:.2f}%) or raise unit price by {increase}. "
               f"{evidence} evidence from {lines:,} lines. Review score {score:.2f}/100.")
-    if profit < 0:
-        action = "Reconcile invoices and unit costs before accepting another loss-making order."
-    elif priority == "Monitor":
-        action = "Within tolerance. Check the next monthly close before changing prices."
-    elif sparse:
-        action = "Verify individual invoices and gather more orders before a pilot."
-    elif priority == "High" or target == 100:
-        action = "Request two supplier quotes and compare the saving against the gap."
-    elif row["Portfolio Review Flag"]:
-        action = "Check repeat demand and test a smaller assortment with replacement sales tracked."
-    else:
-        action = "Pilot a smaller discount on matched orders and track gross profit and volume."
-    return priority, detail, action
+    return priority, detail, row["Recommended Action"]
 
 
 def outlook(monthly, start, end):

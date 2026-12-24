@@ -8,31 +8,6 @@ from src.analytics.profitability import analyze_products
 TOLERANCE = 1e-8
 
 
-def diagnostic_recommendation(row):
-
-    if row["Gross_Profit"] < 0:
-        return "Investigate gross losses urgently."
-
-    if row["Portfolio Review Flag"]:
-        return (
-            "Review product demand, pricing, manufacturing "
-            "cost and portfolio viability."
-        )
-
-    if row["Repricing Review Flag"]:
-        return (
-            "Evaluate pricing, discounts and "
-            "manufacturing cost reduction."
-        )
-
-    if row["Small Sample Flag"]:
-        return (
-            "Monitor performance and collect more observations."
-        )
-
-    return "Maintain and monitor current financial performance."
-
-
 def analyze_cost_structure(df, margin_threshold=None):
 
     products, thresholds = analyze_products(
@@ -200,12 +175,8 @@ def analyze_cost_structure(df, margin_threshold=None):
         default="Low",
     )
 
-    products["Diagnostic Recommendation"] = (
-        products.apply(
-            diagnostic_recommendation,
-            axis=1,
-        )
-    )
+    products["Diagnostic Recommendation"] = products["Recommended Action"]
+    products["Repricing Review Flag"] &= products.Priority.ne("Monitor")
 
     return products.sort_values(
         [

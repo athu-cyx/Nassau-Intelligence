@@ -12,15 +12,17 @@ def _waterfall(title, names, values, key):
     fig = go.Figure(go.Waterfall(
         measure=["absolute"] + ["relative"]*(len(values)-2) + ["total"],
         x=names, y=list(values[:-1])+[0],
-        text=[f"{v:,.2f}" for v in values], textposition="outside",
+        text=[f"{v:,.2f}" for v in values], textposition="none",
         hovertemplate="%{x}  %{text}<extra></extra>",
         connector={"line": {"color": "#71717A"}},
         increasing={"marker": {"color": "#52D3AE"}},
         decreasing={"marker": {"color": "#FB818A"}},
         totals={"marker": {"color": "#8CAEFF"}}, cliponaxis=False))
+    fig.update_xaxes(type="category", categoryorder="array", categoryarray=names)
     fig.update_layout(title=title, height=355, margin=dict(t=72, b=38, l=18, r=24),
                       showlegend=False)
     render_chart(fig, key)
+    st.caption("  ·  ".join(f"{n} {v:,.2f}" for n,v in zip(names,values)))
 
 
 def price_panel(products, target):
@@ -43,10 +45,31 @@ def price_panel(products, target):
         u = b.slider("Unit cost change (%)", -50, 50, 0, key="scenario_cost")
         v = c.slider("Volume change (%)", -100, 100, 0, key="scenario_volume")
         sales, cost = float(row["Revenue"]), float(row["Total_Cost"])
+        target = st.slider("Scenario target (%)", 0., 100., float(target), .5,
+                           key=f"simulation_target_{target}")
+        st.caption("Hypothetical scenario. This local target affects only the simulator.")
+        from src.analytics.scenarios import targets
+        import math
+        if not math.isfinite(cost) or cost < 0 or not math.isfinite(sales) or sales <= 0:
+            st.warning("Check baseline revenue and cost before modelling this product.")
+            return
         result = simulate(sales, cost, p, u, v)
+        units = row.get("Units") if not row.get("Missing Unit Records",0) else None
+        base = simulate(sales,cost)
+        for item in (base,result):
+            item.update(targets(item,base["Margin %"],units,target))
         metric_grid([("Scenario gross profit", result["Gross profit"], 2, ""),
                      ("Change in gross profit", result["GP change"], 2, ""),
                      ("Scenario margin", result["Margin %"], 2, "%")], "ni_scenario")
+        def show(value, suffix=""):
+            return "Unavailable" if value is None else f"{value:,.2f}{suffix}"
+        st.write(f"Revenue **{show(result['Revenue'])}** · Cost **{show(result['Cost'])}** · "
+                 f"Margin change **{show(result['Margin change pp'], ' pp')}**")
+        st.write(f"Target price per unit **{show(result['Target unit price'])}** · "
+                 f"Alternative cost cut **{show(result['Cost reduction needed'])}**")
+        st.caption("At projected volume, divide projected unit cost by one minus the target fraction. "
+                   "Unit price requires complete units, positive volume and a target below 100%. "
+                   "A cost cut assumes fixed projected sales. Do not combine both paths.")
         parity = result["Volume change for GP parity %"]
         if parity is not None:
             st.write(f"To preserve current gross profit, volume must reach at least "
@@ -66,7 +89,7 @@ def price_panel(products, target):
                     result["Volume effect"], result["Gross profit"]], "scenario_bridge")
         st.caption("Price and unit cost effects use current volume. Volume uses revised unit economics. "
                    "This illustration does not estimate demand.")
-        out = pd.DataFrame([simulate(sales, cost), result])
+        out = pd.DataFrame([base, result])
         out.insert(0, "Case", ["Current", "Scenario"])
         out.insert(0, "Product", choice)
         out["Margin target %"] = target
@@ -118,3 +141,32 @@ def growth_panel(monthly):
         st.caption("This accounting breakdown includes product mix in the margin effect. "
                    "It cannot isolate the cause of a change. Growth rates require positive baselines.")
         export_table(pd.DataFrame([result]), "Matched-period breakdown", "growth_effects")
+
+
+def opportunity_panel(df, target):
+    """Mutually exclusive product gaps, grouped into at most three steps."""
+    from src.nassau_review.analysis import checked, products, FinancialDataError
+    try:
+        table = products(checked(df),target)
+    except FinancialDataError as error:
+        st.warning(f"Check the order data before modelling opportunities. {error}")
+        return
+    gap = table.loc[table.Review].sort_values("Gap",ascending=False)
+    base = float(table.Profit.sum())
+    values = [base]
+    labels = ["Actual"]
+    notes = []
+    for i,(_,r) in enumerate(gap.head(2).iterrows(),1):
+        labels.append(f"Gap {i}")
+        values.append(float(r.Gap))
+        notes.append(f"Gap {i} · {r.Product} ({r.Priority})")
+    if len(gap)>2:
+        labels.append("Other gaps")
+        values.append(float(gap.iloc[2:].Gap.sum()))
+    labels.append("Scenario")
+    values.append(base+float(gap.Gap.sum()))
+    _waterfall("Gross profit if all product gaps closed", labels, values, "opportunity_gp")
+    if notes:
+        st.caption(" · ".join(notes))
+    st.caption("Illustration at fixed revenue. Each product appears once, including monitored gaps. "
+               "The order shows financial size. See the register below for action priority.")

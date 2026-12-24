@@ -1,5 +1,5 @@
 """Financial controls and descriptive, year-forward product screening."""
-from src.analytics.priority import decision, ORDER
+from src.analytics.priority import assess, ORDER
 import math
 import pandas as pd
 
@@ -54,21 +54,20 @@ def products(d, target):
     if not math.isfinite(target) or not 0 <= target <= 100:
         raise ValueError("Margin target must be 0 to 100 percent")
     p = d.groupby("Product ID").agg(
-        Product=("Product Name", "first"), Lines=("Sales", "size"),
+        Product=("Product Name", "first"), Known_Unit_Records=("Units","count"), Lines=("Sales", "size"),
         Revenue=("Sales", "sum"), Profit=("Gross Profit", "sum"),
         Cost=("Cost", "sum"))
     p["Margin %"] = 100 * p.Profit / p.Revenue
     p["Review"] = p["Margin %"] < target - EPS
     p["Gap"] = (target * p.Revenue / 100 - p.Profit).clip(lower=0).where(p.Review, 0)
-    p["Priority"], p["Score"] = zip(*(decision(r.Revenue, r.Profit, r.Lines, target)
-                                        for r in p.itertuples()))
-    p["Evidence"] = p.Lines.lt(10).map({True: "Sparse", False: "10+ lines"})
-    p["Action"] = "Maintain and monitor"
-    p.loc[p.Review, "Action"] = "Test price or terms"
-    p.loc[p.Priority.eq("High"), "Action"] = "Review sourcing and price"
-    p.loc[p.Profit < 0, "Action"] = "Check loss and cost allocation"
-    p.loc[p.Review & p.Profit.ge(0) & p.Lines.lt(10), "Action"] = "Verify sparse sample first"
-    p.loc[p.Review & p.Priority.eq("Monitor"), "Action"] = "Within tolerance. Check next close."
+    base = p.reset_index().rename(columns={"Profit":"Gross_Profit", "Lines":"Records"})
+    base["Low Sales Low Profit"] = (base.Revenue < base.Revenue.median()) & (
+        base.Gross_Profit < base.Gross_Profit.median())
+    scored = assess(base, target).set_index("Product ID")
+    for col in ["Priority","Score","Margin severity","Strategic","Positive GP share %"]:
+        p[col] = scored[col]
+    p["Evidence"] = p.Lines.lt(10).map({True:"Sparse",False:"10+ lines"})
+    p["Action"] = scored["Recommended Action"]
     return (p.assign(_order=p.Priority.map(ORDER))
             .sort_values(["_order", "Score", "Gap", "Product"], ascending=[True, False, False, True])
             .drop(columns="_order"))

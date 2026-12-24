@@ -24,13 +24,12 @@ def validate_threshold(threshold):
     return threshold
 
 
-def profitability_thresholds(df, margin_threshold=None):
+def profitability_thresholds(df, margin_threshold=None, products=None):
 
-    products = product_kpis(df)
-
-    overall = calculate_kpis(df)
-
-    portfolio_margin = overall["gross_margin_percent"]
+    if products is None:
+        products = product_kpis(df)
+    total = df["Sales"].sum()
+    portfolio_margin = 100*df["Gross Profit"].sum()/total if total else None
 
     if margin_threshold is not None:
         margin_threshold = validate_threshold(
@@ -85,46 +84,13 @@ def classify_product(row, thresholds):
     return "Underperformer"
 
 
-def recommend_action(row):
-
-    if row["Gross_Profit"] < 0:
-
-        return (
-            "Investigate losses and review "
-            "pricing and manufacturing costs."
-        )
-
-    category = row["Performance Category"]
-
-    recommendations = {
-        "Star Product": (
-            "Protect profitability and maintain "
-            "product availability."
-        ),
-        "Margin Risk": (
-            "Review selling prices, discounts "
-            "and manufacturing costs."
-        ),
-        "Growth Potential": (
-            "Evaluate demand and opportunities "
-            "for controlled sales expansion."
-        ),
-        "Underperformer": (
-            "Review demand, pricing and portfolio "
-            "viability before discontinuation decisions."
-        ),
-    }
-
-    return recommendations[category]
-
-
 def analyze_products(df, margin_threshold=None):
 
     products = product_kpis(df)
 
     thresholds = profitability_thresholds(
         df,
-        margin_threshold,
+        margin_threshold, products,
     )
 
     if products.empty:
@@ -159,7 +125,7 @@ def analyze_products(df, margin_threshold=None):
 
     products["High Margin"] = (
         products["Gross Margin (%)"]
-        .ge(thresholds["margin_threshold"])
+        .ge(thresholds["margin_threshold"] - 1e-8)
     )
 
     products["High Profit High Margin"] = (
@@ -194,17 +160,8 @@ def analyze_products(df, margin_threshold=None):
         thresholds=thresholds,
     )
 
-    products["Recommended Action"] = products.apply(
-        recommend_action,
-        axis=1,
-    )
-
-    small_samples = products["Small Sample Flag"]
-
-    products.loc[
-        small_samples,
-        "Recommended Action",
-    ] += " Limited observations; validate demand first."
+    from src.analytics.priority import assess
+    products = assess(products, thresholds["margin_threshold"])
 
     products = products.sort_values(
         ["Gross_Profit", "Revenue", "Product ID"],

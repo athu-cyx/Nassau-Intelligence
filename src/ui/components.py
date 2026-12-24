@@ -54,7 +54,7 @@ def render_metric(
             ),
             help=description,
             delta=delta,
-            delta_color="off" if label == "Manufacturing Cost" or (delta and delta.startswith("0")) else "normal",
+            delta_color="off" if label == "Manufacturing Cost" or (delta and delta.startswith("0.00")) else "normal",
         )
 
 
@@ -89,7 +89,7 @@ def render_chart(figure, key):
 
     if figure.layout.legend.orientation == "h":
         figure.update_layout(
-            legend=dict(x=0, xanchor="left", y=-0.26, yanchor="top",
+            legend=dict(x=0, xanchor="left", y=-0.17, yanchor="top",
                         title_text="", font_size=11),
         )
 
@@ -121,19 +121,37 @@ def render_chart(figure, key):
         automargin=True,
     )
 
+    if not figure.data and not figure.layout.annotations:
+        st.info("No chart observations for this selection. Widen the date range or clear filters.")
+        return
+    title = figure.layout.title.text
+    if title:
+        figure.update_layout(title_text=None,margin_t=32)
+    figure.update_layout(autosize=True,width=None,transition_duration=0)
+    if figure.layout.legend.orientation == "h":
+        figure.update_layout(legend_y=-.17,legend_font_size=10,legend_itemclick=False,
+                             legend_itemdoubleclick=False)
+    for trace in figure.data:
+        if trace.type == "scatter" and trace.mode == "lines" and trace.x is not None and len(trace.x) == 1:
+            trace.mode = "lines+markers"
     with st.container(
         border=True,
         key=f"ni_chart_{key}",
     ):
 
+        if title:
+            st.markdown(f"**{title}**")
         st.plotly_chart(
             figure,
+            width="stretch",
             theme=None,
-            key=key,
+            key=f"{key}_{st.session_state.get('ni_charts',0)}",
             config={
                 "displaylogo": False,
                 "responsive": True,
                 "scrollZoom": False,
+                "displayModeBar": "hover",
+                "doubleClick": "reset+autosize",
             },
         )
 

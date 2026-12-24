@@ -272,3 +272,35 @@ def build_geography_charts(tables):
                 "Country Financial Performance",
             ),
     }
+
+
+def offline_factory_map(factories):
+    """Regional location plot with local Census outlines. No map tiles required."""
+    import json
+    from src.data.loader import ROOT
+    fig = go.Figure()
+    path = ROOT / "data/reference/state_outlines.json"
+    if path.is_file():
+        x,y = json.loads(path.read_text(encoding="utf-8"))
+        fig.add_scatter(x=x,y=y,mode="lines",line=dict(color="#536984",width=1),
+                        hoverinfo="skip",showlegend=False)
+    m = factories.loc[factories["Location Available"]]
+    if m.empty:
+        fig.add_annotation(text="No mapped locations",showarrow=False)
+    else:
+        size = 10 + 22*np.sqrt(m.Revenue / max(1,m.Revenue.max()))
+        fig.add_scatter(x=m.Longitude.tolist(), y=m.Latitude.tolist(),
+                        text=m.Factory.tolist(),mode="markers",showlegend=False,
+                        marker=dict(size=size.tolist(),color=m["Gross Margin (%)"].tolist(),
+                                    colorscale=["#E87C77","#E6B75E","#49C7AD"],
+                                    line=dict(color="white",width=1)),
+                        customdata=m[["Revenue","Gross_Profit","Gross Margin (%)"]].values.tolist(),
+                        hovertemplate=("<b>%{text}</b><br>Revenue %{customdata[0]:,.2f}"
+                                       "<br>Gross profit %{customdata[1]:,.2f}"
+                                       "<br>Margin %{customdata[2]:.2f}%"
+                                       "<br>%{y:.3f}, %{x:.3f}<extra></extra>"))
+    fig.update_xaxes(range=[-126,-66],title="Longitude",constrain="domain")
+    fig.update_yaxes(range=[24,51],title="Latitude",scaleanchor="x",scaleratio=1.28,constrain="domain")
+    fig.update_layout(title="Factory locations · contiguous US",height=480,
+                      margin=dict(l=32,r=12,t=12,b=36))
+    return fig

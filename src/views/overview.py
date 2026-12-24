@@ -131,21 +131,13 @@ def compact_chart(figure, height=365):
 
 
 @st.cache_data(show_spinner=False, max_entries=12)
-def overview_charts(df):
-    from src.visualization.eda_charts import (
-        monthly_financial_chart,
-        monthly_margin_chart,
-        division_comparison_chart,
-        product_revenue_chart,
-    )
-
-    return (monthly_financial_chart(df), monthly_margin_chart(df),
-            division_comparison_chart(df), product_revenue_chart(df))
+def overview_charts(month, products, target):
+    from src.visualization.summary import figures
+    return figures(month, products, target)
 
 
-def render_financial_charts(df):
-
-    financial, margin, divisions, revenue = overview_charts(df)
+def render_financial_charts(month, products, target):
+    financial, margin, divisions, revenue = overview_charts(month, products, target)
 
     render_section(
         "Financial performance",
@@ -197,7 +189,7 @@ def render_portfolio_charts(divisions, revenue):
         figure = revenue
 
         figure.update_layout(
-            height=500,
+            height=max(420,40*len(figure.data[0].y)+120),
             margin={
                 "l": 15,
                 "r": 15,
@@ -223,7 +215,7 @@ def render_product_table(products):
         "Gross_Profit",
         "Gross Margin (%)",
         "Profit per Unit",
-        "Performance Category",
+        "Performance Category", "Priority", "Score", "Recommended Action",
     ]
 
     table = products[columns].rename(
@@ -255,6 +247,7 @@ def render_product_table(products):
         "Export financial snapshot (CSV)",
         data=table.to_csv(index=False).encode("utf-8"),
         file_name="nassau_product_snapshot.csv",
+        on_click="ignore",
         mime="text/csv",
     )
 
@@ -266,8 +259,23 @@ def render_overview(df, filters, full=None):
     )
     st.caption(note)
     render_financial_metrics(metrics, products, monthly, deltas)
-    render_brief(filters, rows, metrics, note, deltas)
+    slot = render_brief(filters, rows, metrics, note, deltas, products, monthly)
     if len(monthly) > 1:
         st.caption("Card lines show monthly values on separate scales. Gaps indicate missing months.")
-    render_portfolio_charts(*render_financial_charts(df))
+    render_portfolio_charts(*render_financial_charts(monthly, products, filters.margin_threshold))
+    from src.ui.scenario_panels import _waterfall
+    _waterfall("Revenue to gross profit", ["Revenue","Cost","Gross profit"],
+               [metrics["total_revenue"],-metrics["total_cost"],metrics["gross_profit"]],"actual_gp")
+    st.caption("Revenue less manufacturing cost equals gross profit. Operating expenses are unavailable.")
+    with st.expander("Data quality and methodology"):
+        st.write(f"{len(df):,} lines · {len(monthly)} observed months · {df.Units.isna().sum()} missing "
+                 f"unit counts · {df['Row ID'].duplicated().sum()} repeated row IDs.")
+        st.write("Margin divides total gross profit by revenue. Volatility uses the population "
+                 "standard deviation of observed monthly margins. Pareto uses positive product profits. "
+                 "Incomplete unit counts suppress per-unit figures. Order dates define periods. "
+                 "Shipping dates need separate validation. Source currency is unspecified.")
+        from src.analytics.priority import policy_note
+        st.caption(policy_note())
     render_product_table(products)
+    from src.ui.brief import offer_pdf
+    offer_pdf(slot,filters,rows,metrics,note,deltas,products,monthly)

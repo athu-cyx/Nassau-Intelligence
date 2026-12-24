@@ -230,20 +230,12 @@ def sales_distribution_chart(df):
 
 def cost_sales_scatter_chart(df):
 
+    fields = ["Division","Product Name","Sales","Cost","Gross Profit","Units","Gross Margin (%)"]
+    points = df.groupby(fields,dropna=False,observed=True).size().reset_index(name="Lines")
     fig = px.scatter(
-        df,
-        x="Sales",
-        y="Cost",
-        color="Division",
-        hover_name="Product Name",
-        hover_data=[
-            "Gross Profit",
-            "Units",
-            "Gross Margin (%)",
-        ],
-        opacity=0.6,
-        color_discrete_sequence=PALETTE,
-        render_mode="webgl",
+        points, x="Sales", y="Cost", color="Division",
+        hover_name="Product Name", hover_data=["Lines","Gross Profit","Units","Gross Margin (%)"],
+        opacity=.75, color_discrete_sequence=PALETTE, render_mode="svg",
     )
 
     return apply_theme(

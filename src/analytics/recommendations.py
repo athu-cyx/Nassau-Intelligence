@@ -1,5 +1,5 @@
 from src.analytics.brief import intervention
-from src.analytics.priority import decision, ORDER
+from src.analytics.priority import assess, ORDER
 import pandas as pd
 
 from src.analytics.cost_analysis import (
@@ -26,6 +26,8 @@ def build_recommendations(df, margin_threshold=65):
         margin_threshold=margin_threshold,
     )
 
+    if "Priority" not in products:
+        products = assess(products, margin_threshold)
     _, _, concentration = analyze_concentration(df)
 
     divisions = analyze_divisions(df)
@@ -54,7 +56,7 @@ def build_recommendations(df, margin_threshold=65):
             priority, evidence, action = intervention(row, margin_threshold)
             area = "Product profitability" if row["Gross_Profit"] < 0 else "Margin improvement"
             add(priority, area, name, evidence, action, gap=gap,
-                score=decision(row.Revenue, row.Gross_Profit, row.get("Records", 0), margin_threshold)[1])
+                score=row.Score)
 
     profit = concentration["profit"]
 

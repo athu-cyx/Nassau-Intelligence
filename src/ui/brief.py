@@ -12,8 +12,15 @@ from src.ui.filters import apply_filters
 def overview_data(full, filters):
     df = apply_filters(full, filters)
     p, _ = analyze_products(df, filters.margin_threshold)
-    return (calculate_kpis(df), p, monthly_summary(df), comparisons(full, filters),
-            findings(p, filters.margin_threshold))
+    metrics = calculate_kpis(df)
+    monthly = monthly_summary(df)
+    changes, note = comparisons(full,filters)
+    rows = findings(p,filters.margin_threshold)
+    change = changes.get("Gross Margin")
+    if change is not None:
+        rows.append(("Margin direction", f"Matched margin changed {change:+.2f} pp year over year. "
+                     "Compare product mix and cost ratios before attributing the change."))
+    return metrics, p, monthly, (changes,note), rows
 
 
 def display(label, value, decimals, suffix, total):
@@ -39,7 +46,7 @@ def comparison(label, deltas):
     return f"{change:+.2f}{unit} YoY" if abs(change) >= .005 else f"0.00{unit} YoY"
 
 
-def report(filters, rows, metrics, note, deltas):
+def report(filters, rows, metrics, note, deltas, products=None, monthly=None):
     from reportlab.pdfgen.canvas import Canvas
     from reportlab.lib.colors import HexColor
     from reportlab.lib.utils import simpleSplit
@@ -67,29 +74,33 @@ def report(filters, rows, metrics, note, deltas):
         line(385,y,comparison(label,deltas) or "YoY unavailable",10)
     for i, bit in enumerate(simpleSplit(note, "Helvetica", 9, 510)):
         line(40,565-i*12,bit,9)
-    y = 510
+    y = 514
     for label, sentence in rows:
         line(40,y,label.upper(),10,True,"#007067")
         for bit in simpleSplit(sentence, "Helvetica", 12, 508):
             y -= 18
             line(40,y,bit,12)
-        y -= 34
+        y -= 27
     line(40,122,"Interpretation",11,True)
     line(40,101,"Amounts use the unspecified source currency. Gross profit excludes other operating expenses.",10)
     line(40,85,"Cost reductions are illustrative. Verify supplier terms, quality and demand before acting.",10)
     line(40,45,"Nassau Candy Distributor    /    Unified Mentor",9,True,"#007067")
+    if products is not None and monthly is not None:
+        from src.reporting.decision_pages import decision_page
+        line(495,45,"01 / 02",9,True)
+        decision_page(c,line,metrics,products,monthly,filters.margin_threshold)
     c.save()
     return stream.getvalue()
 
 
-def render_brief(filters, rows, metrics, note, deltas):
+def render_brief(filters, rows, metrics, note, deltas, products, monthly):
     with st.container(border=True, key="ni_brief"):
         left, right = st.columns([3,1])
         left.subheader("Key Business Insights")
-        right.download_button("Download brief · PDF", lambda: report(filters, rows, metrics, note, deltas),
-                              "Nassau-Executive-Brief.pdf", "application/pdf", on_click="ignore")
+        slot = right.empty()
         colors = ["#6adfc0" if metrics["gross_margin_percent"] >= filters.margin_threshold else "#ffa79b",
-                  "#ffa79b", "#ffcb81", "#b8c5ff", "#6adfc0"]
+                  "#ffa79b" if products["Margin Risk Flag"].any() else "#6adfc0",
+                  "#ffcb81", "#b8c5ff", "#6adfc0", "#b8c5ff"]
         html = "".join(
             f'<div class="ni-line" style="--ink:{color}"><b>{escape(label)}</b>'
             f'<span>{escape(sentence)}</span></div>'
@@ -103,3 +114,20 @@ def render_brief(filters, rows, metrics, note, deltas):
         .ni-line b {color:var(--ink);font-weight:600}
         @media(max-width:680px){.ni-line{grid-template-columns:1fr;gap:3px}}
         </style>""" + html, unsafe_allow_html=True)
+
+    return slot
+
+
+@st.cache_data(show_spinner=False, max_entries=12, ttl=600)
+def build_pdf(f,r,m,n,d,p,t):
+    return report(f,r,m,n,d,p,t)
+
+
+def offer_pdf(slot,filters,rows,metrics,note,deltas,products,monthly):
+    try:
+        payload = build_pdf(filters,rows,metrics,note,deltas,products,monthly)
+    except (OSError,ValueError,TypeError,KeyError,ImportError,ArithmeticError) as err:
+        slot.warning(f"PDF unavailable ({type(err).__name__}). Use the CSV below.")
+    else:
+        slot.download_button("Download brief · PDF",payload,"Nassau-Executive-Brief.pdf",
+                             "application/pdf", on_click="ignore")

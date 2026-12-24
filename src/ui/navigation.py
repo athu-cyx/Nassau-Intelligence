@@ -48,5 +48,7 @@ def render_navigation():
         )
 
         st.toggle("Light mode", key="ni_day")
+        if st.button("Restore charts", help="Reset zoom and chart visibility without clearing filters."):
+            st.session_state["ni_charts"] = st.session_state.get("ni_charts",0)+1
 
     return page

@@ -23,7 +23,7 @@ def test_reference_brief(orders):
     assert changes["Gross Profit"] == pytest.approx(44.926075)
     assert changes["Gross Margin"] == pytest.approx(0.130526)
     assert "95.06%" in rows[2][1]
-    assert "1,990.74" in rows[-1][1]
+    assert "1,990.74" in rows[4][1]
     assert report(scope, rows, m, note, changes).startswith(b"%PDF-")
 
 
@@ -89,8 +89,8 @@ def test_business_order(orders):
 
 def test_tolerance_in_chocolate(orders):
     rows = overview_data(orders, replace(scope, division="Chocolate"))[-1]
-    assert "Monitor Wonka Bar - Milk Chocolate" in rows[-1][1]
-    assert "Start with" not in rows[-1][1]
+    assert "Monitor Wonka Bar - Milk Chocolate" in rows[4][1]
+    assert "Start with" not in rows[4][1]
 
 
 def test_score_factors():
@@ -111,7 +111,7 @@ def test_daylight_and_drilldown():
     assert not app.exception
     app.selectbox(key="ni_detail_sku").set_value("OTH-KAZ-38000").run()
     assert not app.exception
-    assert any("Score 80.07" in el.value for el in app.markdown)
+    assert any("Score 73.44" in el.value for el in app.markdown)
     app.sidebar.selectbox[0].set_value("Chocolate").run()
     assert not app.exception
     assert "OTH-KAZ-38000" != app.selectbox(key="ni_detail_sku").value

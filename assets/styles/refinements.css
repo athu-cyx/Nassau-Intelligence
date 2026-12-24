@@ -444,3 +444,25 @@
     animation-delay: 0s !important;
     animation-duration: .15s !important;
 }
+
+/* Chart frames keep a measurable width while Streamlit replaces a page. */
+[data-testid="stMain"] :is([data-testid="stPlotlyChart"],[class*="st-key-ni_chart_"]) {
+    width:100% !important; min-width:0!important; max-width:100%!important;
+    animation:none!important; transform:none!important;
+}
+[data-testid="stMain"] [class*="st-key-ni_chart_"] [data-testid="stMarkdownContainer"] p {
+    font-size: .96rem!important; line-height:1.4; color:#e7edf7!important;
+}
+@media (max-width:1200px){
+ [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has([class*="st-key-ni_chart_"]){
+   display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;
+ }
+ [data-testid="stMain"] [data-testid="stColumn"]:has([class*="st-key-ni_chart_"]){
+   flex:1 1 auto!important; min-width:0!important;max-width:100%!important;
+ }
+}
+@media (max-width:640px){
+ [data-testid="stMain"] [class*="st-key-ni_chart_"] {padding:8px!important}
+ [data-testid="stMain"] [data-testid="stMainBlockContainer"] {padding-inline:12px!important}
+ [data-testid="stMain"] .st-key-ni_header [data-testid="stColumn"]:first-child {width:100%!important}
+}

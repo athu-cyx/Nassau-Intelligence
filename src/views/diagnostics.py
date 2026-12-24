@@ -72,6 +72,7 @@ def render_diagnostics(df, filters):
         f"{filters.margin_threshold:.1f}%"
     )
 
+    st.caption("Risk measures margin severity. Action priority also reflects impact and evidence.")
     chart_pair(
         product_cost_sales_scatter(
             products,
@@ -94,6 +95,7 @@ def render_diagnostics(df, filters):
         "cost_order_line_scatter",
     )
 
+    st.caption("Identical order lines share a point. Hover to see the line count.")
     from src.ui.scenario_panels import price_panel
     price_panel(products, filters.margin_threshold)
 
@@ -143,7 +145,7 @@ def render_diagnostics(df, filters):
             "Gross Margin (%)",
             "Cost Ratio (%)",
             "Margin Shortfall (pp)",
-            "Risk Level",
+            "Risk Level", "Priority", "Score",
             "Diagnostic Recommendation",
         ],
     )

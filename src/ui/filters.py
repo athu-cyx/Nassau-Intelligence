@@ -93,6 +93,7 @@ def _nassau_reset_callback(callback=None):
             callback(*args, **kwargs)
 
         st.session_state["_nassau_search_generation"] = generation
+        st.session_state["ni_charts"] = st.session_state.get("ni_charts",0)+1
 
     return reset
 

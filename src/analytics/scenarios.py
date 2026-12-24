@@ -84,3 +84,20 @@ def bridge(monthly):
             "GP change": g1-g0, "Revenue growth %": 100*(s1/s0-1),
             "GP growth %": 100*(g1/g0-1) if g0 > 0 else None,
             "Margin change pp": (m1-m0)*100}
+
+
+def targets(result, baseline_margin, units, target):
+    """Alternative target paths under projected unit economics."""
+    target = _bounded(target, 0, 100)
+    sales, cost = result["Revenue"], result["Cost"]
+    if not all(math.isfinite(x) and x >= 0 for x in (sales,cost)):
+        raise ValueError("Check scenario revenue and manufacturing cost")
+    qty = (units*(1+result["Volume change %"]/100)
+           if pd.notna(units) and math.isfinite(units) and units > 0 else None)
+    if not sales or qty == 0:
+        return {"Margin change pp":None, "Target unit price":None,
+                "Cost reduction needed":None, "Projected units":qty}
+    return {"Margin change pp":result["Margin %"]-baseline_margin,
+            "Target unit price":cost/qty/(1-target/100) if qty and target < 100 else None,
+            "Cost reduction needed":max(0.,cost-sales*(1-target/100)),
+            "Projected units":qty}

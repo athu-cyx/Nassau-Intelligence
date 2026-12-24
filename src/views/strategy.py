@@ -27,11 +27,12 @@ def render_strategy(df, filters):
         margin_threshold=filters.margin_threshold,
     )
 
+    from src.analytics.priority import POLICY
     st.caption(
         "Cost cuts assume fixed revenue. Price increases assume fixed volume and costs. "
         "These alternative scenarios close the same gap. Evidence reflects order-line coverage "
         "(limited below 10, moderate 10–49, stronger from 50), not certainty of a business outcome. "
-        "Shortfalls up to 0.25 pp are monitored unless the product loses money."
+        f"Shortfalls up to {POLICY.tolerance:g} pp are monitored unless the product loses money."
     )
 
     metric_grid(
@@ -62,6 +63,9 @@ def render_strategy(df, filters):
         ],
         "ni_primary",
     )
+
+    from src.ui.scenario_panels import opportunity_panel
+    opportunity_panel(df, filters.margin_threshold)
 
     priority = st.selectbox(
         "Review priority",

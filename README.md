@@ -7,6 +7,16 @@
 A financial intelligence platform built using Python, Streamlit,
 Pandas, NumPy and Plotly.
 
+[Open the dashboard](https://candy-financial-analytics.streamlit.app/) · [Release checks](docs/RELEASE.md)
+
+High revenue can conceal weak margins. This dashboard helps managers identify
+margin pressure, rank sourcing and pricing investigations and estimate the
+exposure to concentrated product profits. The processed file contains 10,194
+order lines from January 2024 through December 2025, covering 15 products
+in three divisions. No currency is assigned.
+
+![Executive overview](docs/screenshots/overview.png)
+
 ## Dashboard Modules
 
 1. Executive Overview
@@ -52,7 +62,8 @@ Source currency is unspecified.
     .\.venv\Scripts\Activate.ps1
     python -m pip install -r requirements.txt
 
-Authorized users must obtain the original dataset and place it at
+Run the app with the approved processed extract at data/processed/cleaned_orders.csv.
+To regenerate the extract, authorized users can place the original dataset at
 data/raw/Nassau Candy Distributor.csv.
 
 Prepare the data with the following command.
@@ -76,11 +87,15 @@ Review tracked files and data permissions before sharing a repository.
 
 [Open the Streamlit dashboard](https://candy-financial-analytics.streamlit.app/)
 
-Streamlit Community Cloud. Check the deployed revision after each release.
+Configure Streamlit Community Cloud with branch main, entry point app.py
+and the dependencies pinned in requirements.txt. Verify that the deployment
+can read the processed CSV, both reference CSVs and state_outlines.json.
+Run the test suite before pushing. In a fresh browser session check the
+factory map, product search, Reset filters and a filtered PDF export.
 
 ## Decision methodology
 
-The register groups actions by severity and area. Product actions within
+The register groups actions by business priority. Product actions within
 a group are ordered by score, gap, area and name. The
 evidence panel ranks across products and follows global filters. A gap
 is max(0, target fraction × revenue − gross profit), computed per product.
@@ -89,12 +104,24 @@ is a scenario assumption. Inspect the adjacent five-point scenarios too.
 
 Losses are Critical. Monitor other shortfalls up to 0.25 pp. For larger
 shortfalls, High starts at 60 points and Medium covers lower scores.
-The score is rounded to two decimals. The financial gap contributes
-75 × gap / (gap + 250), the shortfall contributes 15 × min(pp / 20, 1)
-and evidence contributes 10 × min(lines / 50, 1). The 250 source-unit
-half-weight is a management assumption for this dataset. Recalibrate
-for different currency scales or reporting periods. This ranking
-measures review priority, not the probability of commercial success.
+The score is rounded to two decimals. Change Policy in src/analytics/priority.py
+to calibrate these management assumptions. The weights sum to 100.
+
+| Factor | Points | Interpretation |
+|---|---:|---|
+| Individual gap | 70 | gap / (gap + 250), half weight at 250 source units |
+| Margin shortfall | 12 | scales to full weight at 20 pp |
+| Evidence volume | 6 | scales to full weight at 50 order lines |
+| Unit completeness | 4 | share of lines with units |
+| Revenue contribution | 4 | share of selected revenue |
+| Positive profit contribution | 2 | share of positive product profit |
+| Strategic designation | 2 | only IDs explicitly listed in strategic_ids |
+
+No product is designated strategic by default. Scores are conditional on
+the selected scope. The sample and coverage weights describe evidence
+availability. They do not predict success. Recalibrate monetary thresholds
+for a different scale or reporting period. Margin severity is reported
+separately. A severe shortfall may affect very little revenue.
 
 At 65%, nine products fall short by a combined 1,990.74 at fixed sales.
 Lickable Wallpaper and Kazookles account for 93.93% of this gap.
@@ -118,12 +145,15 @@ lists Other. The source division is retained pending clarification.
 
 ## Verification
 
-On 23 December 2026, the initial suite passed 351 tests. After adding
-25 financial regression cases, the full local suite passed 376 tests
-in 79.60 seconds. A separate Streamlit 1.67.0 AppTest run confirmed
-the selected page and header on all eight pages without runtime errors.
-Visual layout and live deployment require separate browser checks.
+Generate any missing report fixtures before testing a fresh checkout.
 
+    python -m scripts.run_eda
+    python -m scripts.run_profitability
+    python -m scripts.run_divisions
+    python -m scripts.run_diagnostics
+    python -m scripts.run_pareto
+    python -m scripts.run_volatility
+    python -m scripts.run_geography
 
 Run from the repository root in the active environment with authorized data.
 
