@@ -1,0 +1,23 @@
+/* Light work surface with dark charts and navigation for consistent series colours. */
+.stApp, [data-testid="stMain"] {background:#f1f5fa!important}
+[data-testid="stHeader"] {background:#132239!important}
+[data-testid="stMain"] :is(h1,h2,h3,h4,.ni-page-description,.ni-eyebrow,
+[data-testid="stMarkdownContainer"] p,[data-testid="stMetricValue"],
+[data-testid="stMetricLabel"] p,[data-testid="stCaptionContainer"] p) {color:#182d47!important}
+[data-testid="stMain"] :is([class*="st-key-ni_kpi_"],[data-testid="stVerticalBlockBorderWrapper"]) {
+background:#fff!important;border-color:#ccd8e5!important}
+[data-testid="stMain"] [class*="st-key-ni_chart_"] {background:#101827!important}
+[data-testid="stMain"] .st-key-ni_brief {background:#122039!important}
+[data-testid="stMain"] :is(.st-key-ni_brief h3,button p,.ni-context-item span,
+[data-baseweb="select"] p,[data-baseweb="input"] p) {color:#fff!important}
+[data-testid="stMain"] button {background:#203853!important;color:#fff!important}
+[data-testid="stMain"] button:hover {background:#34557c!important}
+[data-testid="stMain"] [data-testid="stMetricDelta"] {background:#16263b;padding:2px 6px;border-radius:12px}
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] span[style*="letter-spacing"] {
+background:#122039;padding:4px 8px;border-radius:6px}
+[data-testid="stMain"] hr {border-color:#cdd7e3}
+[data-testid="stMain"] [data-testid="stExpander"] {background:#fff;color:#182d47}
+[data-testid="stMain"] [data-testid="stAlert"] {background:#dbe9fd}
+[data-testid="stMain"] [data-testid="stMetricDelta"] p {color:#ebf6ff!important}
+[data-testid="stMain"] [data-testid="stMetricLabel"] button {color:#203853!important;background:transparent!important}
+[data-testid="stMain"] [data-testid="stHeader"] {background:transparent!important}

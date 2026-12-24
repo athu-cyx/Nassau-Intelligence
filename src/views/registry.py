@@ -1,35 +1,34 @@
-from src.views.overview import render_overview
-from src.views.products import render_products
-from src.views.division_view import render_divisions
-from src.views.diagnostics import render_diagnostics
-from src.views.concentration import render_concentration
-from src.views.trends import render_trends
-from src.views.geography_view import render_geography
-from src.views.strategy import render_strategy
+from importlib import import_module
+
+
+def _page(module, name):
+    def render(*args, **kwargs):
+        return getattr(import_module("src.views." + module), name)(*args, **kwargs)
+    return render
 
 
 PAGE_RENDERERS = {
     "Executive Overview":
-        render_overview,
+        _page("overview", "render_overview"),
 
     "Product Profitability":
-        render_products,
+        _page("products", "render_products"),
 
     "Division Performance":
-        render_divisions,
+        _page("division_view", "render_divisions"),
 
     "Cost & Margin Diagnostics":
-        render_diagnostics,
+        _page("diagnostics", "render_diagnostics"),
 
     "Profit Concentration":
-        render_concentration,
+        _page("concentration", "render_concentration"),
 
     "Margin Trends & Volatility":
-        render_trends,
+        _page("trends", "render_trends"),
 
     "Factory & Regional Insights":
-        render_geography,
+        _page("geography_view", "render_geography"),
 
     "Strategic Recommendations":
-        render_strategy,
+        _page("strategy", "render_strategy"),
 }

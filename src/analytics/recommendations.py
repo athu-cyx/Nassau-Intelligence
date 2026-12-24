@@ -1,4 +1,5 @@
 from src.analytics.brief import intervention
+from src.analytics.priority import decision, ORDER
 import pandas as pd
 
 from src.analytics.cost_analysis import (
@@ -32,10 +33,10 @@ def build_recommendations(df, margin_threshold=65):
 
     actions = []
 
-    def add(priority, area, entity, evidence, action, gap=0.0):
+    def add(priority, area, entity, evidence, action, gap=0.0, score=0.):
 
         actions.append({
-            "_gap": gap,
+            "_gap": gap, "_score": score,
             "Priority": priority,
             "Area": area,
             "Entity": entity,
@@ -52,7 +53,8 @@ def build_recommendations(df, margin_threshold=65):
         if row["Gross_Profit"] < 0 or row["Margin Poor Flag"]:
             priority, evidence, action = intervention(row, margin_threshold)
             area = "Product profitability" if row["Gross_Profit"] < 0 else "Margin improvement"
-            add(priority, area, name, evidence, action, gap=gap)
+            add(priority, area, name, evidence, action, gap=gap,
+                score=decision(row.Revenue, row.Gross_Profit, row.get("Records", 0), margin_threshold)[1])
 
     profit = concentration["profit"]
 
@@ -136,15 +138,10 @@ def build_recommendations(df, margin_threshold=65):
 
     result = pd.DataFrame(
         actions,
-        columns=columns + ["_gap"],
+        columns=columns + ["_gap", "_score"],
     )
 
-    priority_order = {
-        "Critical": 0,
-        "High": 1,
-        "Medium": 2,
-        "Monitor": 3,
-    }
+    priority_order = ORDER
 
     if not result.empty:
 
@@ -154,11 +151,11 @@ def build_recommendations(df, margin_threshold=65):
 
         result = (
             result.sort_values(
-                ["_priority", "Area", "_gap", "Entity"],
-                ascending=[True, True, False, True],
+                ["_priority", "_score", "_gap", "Area", "Entity"],
+                ascending=[True, False, False, True, True],
             )
             .drop(columns="_priority")
             .reset_index(drop=True)
         )
 
-    return result.drop(columns="_gap")
+    return result.drop(columns=["_gap", "_score"])

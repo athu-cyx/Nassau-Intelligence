@@ -47,4 +47,6 @@ def render_navigation():
             unsafe_allow_html=True,
         )
 
+        st.toggle("Light mode", key="ni_day")
+
     return page

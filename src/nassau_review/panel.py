@@ -24,12 +24,13 @@ def render_review(frame, target):
         with rank:
             st.write(f"At {target:g}%, each gap equals target margin × sales less gross profit, "
                      "floored at zero. Surpluses elsewhere cannot offset it. "
-                     "Rows are ordered by gap, then product name. Priority describes severity.")
+                     "Products are sorted by priority, score, gap and name.")
             st.dataframe(p.drop(columns=["Review", "Cost"]).round(2))
-            st.caption("Negative gross profit is critical. A shortfall of at least 20 percentage "
-                       "points is high. Monitor up to 0.25 pp. Intermediate shortfalls are medium. Fewer than 10 lines "
-                       "trigger a sample check. These cutoffs are review conventions. "
-                       "A gap represents a hypothetical cost reduction at fixed sales.")
+            st.caption("Losses are critical. Monitor other shortfalls up to 0.25 pp. "
+                       "Otherwise 60 points or more means High, below 60 means Medium. "
+                       "Gap earns 75 × gap / (gap + 250) points, severity earns up to 15 at "
+                       "20 pp and evidence earns up to 10 at 50 order lines. These are policy "
+                       "assumptions. Gaps assume fixed sales.")
             st.download_button("Download product evidence", p.round(4).to_csv().encode("utf-8-sig"),
                                "margin_evidence.csv", "text/csv", key="nassau_evidence_export")
         with scenarios:

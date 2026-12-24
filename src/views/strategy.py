@@ -85,8 +85,8 @@ def render_strategy(df, filters):
 
     st.subheader("Strategic action plan")
     st.caption(
-        "Actions are grouped by priority and area. Within each product group, "
-        "larger gross profit gaps come first. Names break ties. "
+        "Actions are grouped by priority. Within each group, higher scores come first. "
+        "Gap, area and name break ties. See Decision evidence for scoring. "
         "The priority selector affects the register and its export only. "
         "Summary cards and decision evidence use all globally filtered lines."
     )

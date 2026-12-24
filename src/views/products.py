@@ -56,6 +56,9 @@ def render_products(df, filters):
         "ni_primary",
     )
 
+    from src.ui.detail import product_detail
+    product_detail(df, products, filters.margin_threshold)
+
     st.subheader("Profitability leaderboards")
 
     chart_pair(

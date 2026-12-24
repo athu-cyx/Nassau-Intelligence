@@ -2,13 +2,6 @@ from src.ui.sparkline import monthly_sparkline
 from src.ui.brief import overview_data, display, comparison, render_brief
 import streamlit as st
 
-from src.visualization.eda_charts import (
-    monthly_financial_chart,
-    monthly_margin_chart,
-    division_comparison_chart,
-    product_revenue_chart,
-)
-
 from src.ui.components import (
     render_metric,
     render_chart,
@@ -139,6 +132,13 @@ def compact_chart(figure, height=365):
 
 @st.cache_data(show_spinner=False, max_entries=12)
 def overview_charts(df):
+    from src.visualization.eda_charts import (
+        monthly_financial_chart,
+        monthly_margin_chart,
+        division_comparison_chart,
+        product_revenue_chart,
+    )
+
     return (monthly_financial_chart(df), monthly_margin_chart(df),
             division_comparison_chart(df), product_revenue_chart(df))
 

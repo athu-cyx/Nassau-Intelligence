@@ -4,7 +4,7 @@ import pandas as pd
 from src.analytics.pareto import build_pareto_table
 from src.analytics.scenarios import bridge
 
-TOLERANCE_PP = 0.25
+from src.analytics.priority import decision, ORDER
 
 
 def comparisons(full, filters):
@@ -51,9 +51,19 @@ def findings(p, target):
     core = ranked[ranked["Core Contributor"]]
     share = core["Individual Contribution (%)"].sum()
     weakest = p.loc[p["Gross Margin (%)"].idxmin()]
-    leader = gap.idxmax()
-    action = (f"Start with {p.loc[leader, 'Product Name']} ({gap.max():,.2f})."
-              if gap.sum() > 0 else "All products meet the target.")
+    choices = []
+    for i, row in p.loc[below].iterrows():
+        kind, score = decision(row.Revenue, row.Gross_Profit, row.get("Records", 0), target)
+        choices.append((ORDER[kind], -score, -gap.loc[i], row["Product Name"], kind))
+    action = "All products meet the target."
+    if choices:
+        _, _, amount, name, kind = min(choices)
+        if kind == "Monitor":
+            action = f"Monitor {name} at the next close. All shortfalls are within tolerance."
+        elif kind == "Critical":
+            action = f"Check the loss on {name} first."
+        else:
+            action = f"Start with {name} ({-amount:,.2f})."
     position = (f"{abs(diff):.2f} pp {'above' if diff>0 else 'below'}"
                 if abs(diff) >= 0.005 else "within 0.005 pp of")
     return [
@@ -75,14 +85,13 @@ def intervention(row, target):
     sparse = bool(row["Small Sample Flag"])
     lines = int(row.get("Records", 0))
     evidence = "Limited" if sparse else "Moderate" if lines < 50 else "Stronger"
-    priority = ("Critical" if profit < 0 else "Monitor" if delta <= TOLERANCE_PP+1e-8
-                else "High" if delta >= 20-1e-8 else "Medium")
+    priority, score = decision(sales, profit, lines, target)
     increase = (f"{100*gap/((1-target/100)*sales):,.2f}%"
                 if target < 100 else "unattainable at positive cost")
     detail = (f"Margin {100*profit/sales:.2f}% vs {target:g}% ({delta:.2f} pp short). "
               f"Gross profit gap {gap:,.2f}. Reduce cost by {gap:,.2f} "
               f"({100*gap/cost:.2f}%) or raise unit price by {increase}. "
-              f"{evidence} evidence from {lines:,} lines.")
+              f"{evidence} evidence from {lines:,} lines. Review score {score:.2f}/100.")
     if profit < 0:
         action = "Reconcile invoices and unit costs before accepting another loss-making order."
     elif priority == "Monitor":

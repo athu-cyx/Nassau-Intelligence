@@ -1,5 +1,5 @@
 """Financial controls and descriptive, year-forward product screening."""
-from src.analytics.brief import TOLERANCE_PP
+from src.analytics.priority import decision, ORDER
 import math
 import pandas as pd
 
@@ -60,10 +60,8 @@ def products(d, target):
     p["Margin %"] = 100 * p.Profit / p.Revenue
     p["Review"] = p["Margin %"] < target - EPS
     p["Gap"] = (target * p.Revenue / 100 - p.Profit).clip(lower=0).where(p.Review, 0)
-    p["Priority"] = "Monitor"
-    p.loc[p["Margin %"] < target - TOLERANCE_PP - EPS, "Priority"] = "Medium"
-    p.loc[p["Margin %"] <= target - 20 + EPS, "Priority"] = "High"
-    p.loc[p.Profit < 0, "Priority"] = "Critical"
+    p["Priority"], p["Score"] = zip(*(decision(r.Revenue, r.Profit, r.Lines, target)
+                                        for r in p.itertuples()))
     p["Evidence"] = p.Lines.lt(10).map({True: "Sparse", False: "10+ lines"})
     p["Action"] = "Maintain and monitor"
     p.loc[p.Review, "Action"] = "Test price or terms"
@@ -71,7 +69,9 @@ def products(d, target):
     p.loc[p.Profit < 0, "Action"] = "Check loss and cost allocation"
     p.loc[p.Review & p.Profit.ge(0) & p.Lines.lt(10), "Action"] = "Verify sparse sample first"
     p.loc[p.Review & p.Priority.eq("Monitor"), "Action"] = "Within tolerance. Check next close."
-    return p.sort_values(["Gap", "Product"], ascending=[False, True])
+    return (p.assign(_order=p.Priority.map(ORDER))
+            .sort_values(["_order", "Score", "Gap", "Product"], ascending=[True, False, False, True])
+            .drop(columns="_order"))
 
 
 def persistence(d, target):

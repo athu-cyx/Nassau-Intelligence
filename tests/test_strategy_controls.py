@@ -68,5 +68,6 @@ def test_rank_within_area(monkeypatch):
     monkeypatch.setattr(engine, "analyze_divisions", lambda d: pd.DataFrame({"Structural Margin Risk Flag": [False]}))
     monkeypatch.setattr(engine, "region_performance", lambda d: pd.DataFrame({"Revenue Dependency Flag": [False]}))
     result = engine.build_recommendations(frame)
-    assert result.loc[result.Area.eq("Margin improvement"), "Entity"].tolist() == ["Beta", "Zulu", "Alpha", "Delta"]
+    # 28.56 for Zulu, 16.04 for Beta, 15.50 for Alpha and Delta (name tie-break).
+    assert result.loc[result.Area.eq("Margin improvement"), "Entity"].tolist() == ["Zulu", "Beta", "Alpha", "Delta"]
     assert list(result) == ["Priority", "Area", "Entity", "Evidence", "Recommended Action"]

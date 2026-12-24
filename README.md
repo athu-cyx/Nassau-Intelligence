@@ -81,16 +81,20 @@ Streamlit Community Cloud. Check the deployed revision after each release.
 ## Decision methodology
 
 The register groups actions by severity and area. Product actions within
-a group are ordered by decreasing gross profit gap, then by name. The
+a group are ordered by score, gap, area and name. The
 evidence panel ranks across products and follows global filters. A gap
 is max(0, target fraction × revenue − gross profit), computed per product.
 Weighted margin is total gross profit divided by total revenue. A target
 is a scenario assumption. Inspect the adjacent five-point scenarios too.
 
-Negative profit requires immediate review. In the evidence panel a margin
-shortfall of 20 percentage points or more is high priority. Shortfalls up to 0.25 pp are monitored.
-Intermediate shortfalls are medium. Fewer than ten lines indicate limited evidence.
-A loss still warrants investigation when the sample is small.
+Losses are Critical. Monitor other shortfalls up to 0.25 pp. For larger
+shortfalls, High starts at 60 points and Medium covers lower scores.
+The score is rounded to two decimals. The financial gap contributes
+75 × gap / (gap + 250), the shortfall contributes 15 × min(pp / 20, 1)
+and evidence contributes 10 × min(lines / 50, 1). The 250 source-unit
+half-weight is a management assumption for this dataset. Recalibrate
+for different currency scales or reporting periods. This ranking
+measures review priority, not the probability of commercial success.
 
 At 65%, nine products fall short by a combined 1,990.74 at fixed sales.
 Lickable Wallpaper and Kazookles account for 93.93% of this gap.

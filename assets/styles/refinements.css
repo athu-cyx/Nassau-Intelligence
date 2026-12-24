@@ -437,3 +437,10 @@
     [data-testid="stMain"] .ni-spark { animation: none !important; transition: none !important; transform: none !important; }
 }
 /* END NASSAU VISUAL PHASE 2 */
+
+/* Paint the first financial values without a staggered delay. */
+[data-testid="stMain"] [class*="st-key-ni_kpi_"],
+[data-testid="stMain"] [class*="st-key-ni_chart_"] {
+    animation-delay: 0s !important;
+    animation-duration: .15s !important;
+}

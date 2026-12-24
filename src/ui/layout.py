@@ -20,6 +20,9 @@ def apply_dashboard_style():
         ROOT / "assets/styles/refinements.css",
     ]
 
+    if st.session_state.get("ni_day", False):
+        style_files.append(ROOT / "assets/styles/daylight.css")
+
     css = "\n".join(
         path.read_text(encoding="utf-8")
         for path in style_files

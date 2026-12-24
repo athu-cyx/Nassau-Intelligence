@@ -40,9 +40,9 @@ def test_cutoffs():
     d = checked(sample().tail(4))
     p = products(d, 65)
     assert not p.loc["3", "Review"]
-    assert p.loc["0", "Priority"] == "High"
+    assert p.loc["0", "Priority"] == "Medium"
     assert p.Gap.sum() == 100
-    assert products(d, 40).loc["0", "Priority"] == "High"
+    assert products(d, 40).loc["0", "Priority"] == "Medium"
     assert products(d, 39).loc["0", "Priority"] == "Medium"
 
 
