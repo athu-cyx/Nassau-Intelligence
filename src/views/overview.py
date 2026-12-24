@@ -1,6 +1,7 @@
 from src.ui.sparkline import monthly_sparkline
 from src.ui.brief import overview_data, display, comparison, render_brief
 import streamlit as st
+from src.release import BUILD as OVERVIEW_BUILD
 
 from src.ui.components import (
     render_metric,

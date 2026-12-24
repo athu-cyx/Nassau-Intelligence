@@ -2,6 +2,7 @@ import math
 import re
 
 import streamlit as st
+from src.release import BUILD as CHART_BUILD
 
 
 def format_number(value, decimals=2, suffix=""):

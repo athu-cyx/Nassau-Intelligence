@@ -1,4 +1,5 @@
 import streamlit as st
+from src.release import BUILD as NAV_BUILD
 
 from src.config import NAVIGATION
 from src.data.loader import ROOT
@@ -41,7 +42,7 @@ def render_navigation():
 
         st.markdown(
             '<div class="ni-sidebar-foot">'
-            '<strong>Historical orders</strong>'
+            f'<strong>Historical orders · {NAV_BUILD}</strong>'
             '<span>Source currency unspecified</span>'
             '</div>',
             unsafe_allow_html=True,

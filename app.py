@@ -1,5 +1,9 @@
 import streamlit as st
 
+from src.release import synchronize
+
+synchronize()
+
 from src.config import APP_NAME, NAVIGATION
 
 from src.data.loader import (
